@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>窩泥家長守護 · 家長網頁版</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="窩泥家長守護">
+<meta name="theme-color" content="#fff6ec">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23fff1e2'/%3E%3Ccircle cx='55' cy='58' r='24' fill='%23f6c9a0'/%3E%3Ccircle cx='125' cy='58' r='24' fill='%23f6c9a0'/%3E%3Ccircle cx='90' cy='100' r='58' fill='%23ffe3cc'/%3E%3Ccircle cx='68' cy='96' r='7' fill='%234a3226'/%3E%3Ccircle cx='112' cy='96' r='7' fill='%234a3226'/%3E%3Cpath d='M74 118 Q90 132 106 118' stroke='%234a3226' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='52' cy='114' r='10' fill='%23ffb3a7'/%3E%3Ccircle cx='128' cy='114' r='10' fill='%23ffb3a7'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#fff6ec; --card:#ffffff; --ink:#4a3226; --sub:#8a6d5c; --faint:#b49a89;
+    --orange:#f08a3c; --orange-dark:#c96a24; --orange-soft:#ffe3cc;
+    --green:#3e8e5f; --green-bg:#dff2e4; --border:#f0ddcb; --danger:#d94f45;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 84px);}
+  .wrap{max-width:640px; margin:0 auto}
+  header{display:flex; align-items:center; gap:12px; padding:18px 2px 6px}
+  .mascot{width:54px;height:54px;flex:none}
+  h1{font-size:23px;margin:0}
+  .subtitle{color:var(--sub);font-size:14px;margin-top:2px}
+  .card{background:var(--card);border:1.5px solid var(--border);border-radius:24px;
+    padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(180,120,60,.07)}
+  .card h2{font-size:18px;margin:0 0 8px}
+  .caption{color:var(--sub);font-size:14px;line-height:1.55}
+  .small{color:var(--faint);font-size:13px;line-height:1.5}
+  input[type=text]{width:100%;font-size:17px;padding:13px 15px;border:1.5px solid var(--border);
+    border-radius:16px;background:#fffdf9;color:var(--ink);outline:none;margin:6px 0}
+  input[type=text]:focus{border-color:var(--orange)}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:999px;
+    font-size:16px;font-weight:700;padding:13px 20px}
+  .primary{background:var(--orange);color:#fff;width:100%;margin-top:10px}
+  .primary:active{background:var(--orange-dark)}
+  .secondary{background:var(--orange-soft);color:var(--orange-dark)}
+  .dangerBtn{background:#fde7e3;color:var(--danger)}
+  .smallBtn{font-size:14px;padding:9px 15px}
+  .pill{display:inline-block;padding:5px 13px;border-radius:999px;font-size:13px;font-weight:700}
+  .pillOrange{background:var(--orange-soft);color:var(--orange-dark)}
+  .pillGreen{background:var(--green-bg);color:var(--green)}
+  .pillGray{background:#f1e8df;color:var(--sub)}
+  .row{display:flex;align-items:center;gap:10px}
+  .grow{flex:1}
+  .switch{position:relative;width:64px;height:38px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .track{position:absolute;inset:0;background:#e8d9c8;border-radius:999px;transition:.2s}
+  .track:before{content:"";position:absolute;width:30px;height:30px;left:4px;top:4px;
+    background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .switch input:checked + .track{background:var(--orange)}
+  .switch input:checked + .track:before{transform:translateX(26px)}
+  .appRow{border:1.5px solid var(--border);border-radius:18px;padding:13px 15px;margin:10px 0;background:#fffdf9}
+  .allowedRow{border-radius:18px;padding:11px 13px;margin:8px 0;border:1.5px solid var(--border)}
+  .allowedCommon{background:var(--green-bg)} .allowedTemp{background:var(--orange-soft)}
+  .avatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:16px;background:#fff;color:var(--orange-dark)}
+  .sectionHead{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0}
+  .sectionHead h3{margin:0;font-size:17px}
+  .appName{font-size:16px;font-weight:700}
+  .btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);
+    max-width:640px;margin:0 auto;background:#fff;border:1.5px solid var(--border);
+    border-radius:999px;display:flex;padding:6px;box-shadow:0 4px 18px rgba(180,120,60,.15);z-index:10}
+  nav button{flex:1;background:transparent;color:var(--sub);font-size:15px;padding:11px 0;border-radius:999px}
+  nav button.on{background:var(--orange-soft);color:var(--orange-dark)}
+  /* v24 訊息頁 flex 占滿視窗高度：聊天區彈性伸縮、輸入列貼底，
+     不留沒用空白；dvh 處理 iOS Safari 網址列伸縮 */
+  #pageMsg:not(.hidden){display:flex;flex-direction:column;
+    height:calc(100dvh - 196px);min-height:320px}
+  #pageMsg .card{flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:0}
+  #msgList{flex:1;overflow-y:auto;min-height:0;padding-right:4px}
+  .bubbleRow{display:flex;margin:8px 0}
+  .bubbleRow.mine{justify-content:flex-end}
+  .bubble{max-width:78%;padding:12px 15px;border-radius:20px;line-height:1.5;font-size:16px;word-break:break-word}
+  /* v23 申請卡片寬 82%，右邊留邊不溢出；按鈕兩排等寬藥丸 */
+  .bubble.request{width:82%;max-width:82%}
+  .bubble.request b{overflow-wrap:anywhere}
+  .reqBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .reqBtns button{min-height:46px;border-radius:999px;white-space:nowrap;padding:8px 6px}
+  .mine .bubble{background:var(--orange);color:#fff;border-bottom-right-radius:6px}
+  .theirs .bubble{background:#fff;border:1.5px solid var(--border);border-bottom-left-radius:6px}
+  .sender{font-size:12px;font-weight:700;opacity:.75;margin-bottom:3px}
+  .btime{font-size:11px;opacity:.7;margin-top:5px}
+  .sysPill{text-align:center;margin:10px 0}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);
+    color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;z-index:20;max-width:90%;
+    text-align:center;display:none}
+  .warn{color:var(--orange-dark);font-weight:700}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="mascot" viewBox="0 0 180 180" aria-hidden="true">
+      <circle cx="55" cy="58" r="24" fill="#f6c9a0"/><circle cx="125" cy="58" r="24" fill="#f6c9a0"/>
+      <circle cx="55" cy="58" r="11" fill="#ffb3a7"/><circle cx="125" cy="58" r="11" fill="#ffb3a7"/>
+      <circle cx="90" cy="100" r="58" fill="#ffe3cc"/>
+      <ellipse cx="108" cy="38" rx="16" ry="8" fill="#7cb98a" transform="rotate(-24 108 38)"/>
+      <circle cx="68" cy="96" r="7" fill="#4a3226"/><circle cx="112" cy="96" r="7" fill="#4a3226"/>
+      <circle cx="70.5" cy="93.5" r="2.4" fill="#fff"/><circle cx="114.5" cy="93.5" r="2.4" fill="#fff"/>
+      <path d="M74 118 Q90 132 106 118" stroke="#4a3226" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="52" cy="114" r="10" fill="#ffb3a7"/><circle cx="128" cy="114" r="10" fill="#ffb3a7"/>
+    </svg>
+    <div>
+      <h1>窩泥家長守護</h1>
+      <div class="subtitle" id="headerSub">家長網頁版（iPhone 也能一起管理）</div>
+    </div>
+  </header>
+
+  <!-- 首次設定 -->
+  <section id="setupView" class="hidden">
+    <div class="card">
+      <h2>連接平板</h2>
+      <p class="caption">輸入平板畫面上的 8 碼配對碼，再取一個家長名稱（例如媽媽），
+        之後鎖住／解鎖、核准申請都會標你的名字，另一位家長也看得到。</p>
+      <input type="text" id="setupCode" placeholder="配對碼，例如 ABCD-EFGH"
+        autocapitalize="characters" autocomplete="off" autocorrect="off">
+      <input type="text" id="setupName" placeholder="你的家長名稱，例如：媽媽" autocomplete="off">
+      <button class="primary" id="setupBtn">連接平板</button>
+      <p class="small">配對碼只存在這支 iPhone 的瀏覽器裡，不會上傳到任何伺服器；
+        所有設定與訊息都先端到端加密才送出，中繼伺服器看不到內容。</p>
+    </div>
+  </section>
+
+  <!-- 主畫面 -->
+  <main id="mainView" class="hidden">
+    <section id="pageHome">
+      <div class="card">
+        <h2>鎖住平板</h2>
+        <p class="caption">鎖住後平板桌面只會剩下設為常用（與臨時開放中）的 App，其他 App 直接隱藏；
+          桌面照常可以使用，設定進不去。</p>
+        <div class="row" style="margin-top:8px">
+          <div class="grow">
+            <div style="font-size:17px;font-weight:700" id="lockLabel">鎖住平板</div>
+            <div class="small" id="lockSync">尚未與平板同步</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="lockSwitch"><span class="track"></span></label>
+        </div>
+        <div id="kidModeBox"></div>
+      </div>
+      <div class="card">
+        <h2>平板狀態</h2>
+        <div id="statusBox" class="caption">等待平板回報中…</div>
+        <div style="margin-top:10px"><button class="secondary smallBtn" id="allowedSummary">
+          允許中：常用 0 個 · 臨時開放中 0 個 ›</button></div>
+        <button class="secondary smallBtn" id="refreshBtn" style="margin-top:12px">立即重新整理</button>
+      </div>
+    </section>
+
+    <section id="pageApps" class="hidden">
+      <div class="card">
+        <h2>平板 App 清單</h2>
+        <p class="caption">上方「允許中」集中所有目前允許的 App，取消不用再去長清單找；
+          下方「其他 App（鎖住中）」可以設為常用，或臨時開放一段時間。</p>
+        <div id="allowedBox"></div>
+        <h3 style="margin:14px 0 4px;font-size:17px">其他 App（鎖住中）</h3>
+        <input type="text" id="appSearch" placeholder="搜尋 App 名稱">
+        <div id="appList"><p class="caption">還沒收到平板 App 清單，請確認平板開機連網、配對碼正確。</p></div>
+      </div>
+    </section>
+
+    <section id="pageMsg" class="hidden">
+      <div class="card">
+        <h2>親子訊息</h2>
+        <div id="msgList"></div>
+        <div class="row" style="margin-top:12px">
+          <input type="text" id="msgInput" class="grow" placeholder="傳訊息給小孩…" style="margin:0">
+          <button class="secondary" id="msgSendBtn">送出</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pageSettings" class="hidden">
+      <div class="card">
+        <h2>我的家長名稱</h2>
+        <input type="text" id="nameInput" placeholder="例如：媽媽">
+        <button class="primary" id="nameSaveBtn">儲存名稱</button>
+      </div>
+      <div class="card">
+        <h2>配對碼</h2>
+        <p class="caption">目前配對碼：<b id="curCode"></b>（與另一位家長、平板共用同一組）</p>
+        <input type="text" id="codeInput" placeholder="重新輸入配對碼" autocapitalize="characters"
+          autocomplete="off" autocorrect="off">
+        <button class="primary" id="codeSaveBtn">儲存配對碼並連線</button>
+        <p class="small">兩位家長共用同一組配對碼，沒辦法只移除其中一位；
+          要移除某位家長，需在平板重新產生配對碼，全部裝置重新連線。</p>
+      </div>
+      <div class="card">
+        <h2>通知與限制（誠實說明）</h2>
+        <p class="caption">iPhone 網頁版的通知有限：把這個頁面加入主畫面後，
+          頁面開著時收到申請會即時顯示；<b>頁面關閉時可能收不到即時申請通知</b>，
+          要打開頁面才看得到（訊息會補齊，不會遺失）。重要申請建議另一位家長的
+          Android App 也保持通知開啟。</p>
+        <button class="secondary smallBtn" id="notifBtn">開啟頁面通知</button>
+        <p class="small" id="connInfo"></p>
+      </div>
+      <div class="card">
+        <h2>清除本機資料</h2>
+        <p class="caption">清除這支 iPhone 瀏覽器裡的配對碼、名稱與訊息紀錄（不影響平板與另一位家長）。</p>
+        <button class="dangerBtn smallBtn" id="clearBtn">清除並重新設定</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav id="tabBar" class="hidden">
+  <button data-page="Home" class="on">首頁</button>
+  <button data-page="Msg" id="tabMsg">訊息</button>
+  <button data-page="Apps">應用程式</button>
+  <button data-page="Settings">設定</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* 窩泥家長守護 家長網頁版（v23 訊息頁版面，v21 允許中分區，雙家長，iPhone PWA 單檔）
+   協定與 Android 完全相同：
+   - topic = "wnpc-" + sha256hex(code + "-topic-" + dir).slice(0,40)，dir = p2c / c2p
+   - 金鑰 = SHA-256(code + "-key")，AES-GCM，密文 = base64(iv12 + ciphertext)
+   - 明文先 GZIP 壓縮成 "GZ1:" + base64（瀏覽器支援時），超過上限分段 __chunk
+   中繼：ntfy.sh 官方封鎖網頁發布（訂閱可以、發布 403），所以發布走橋接伺服器
+   ntfy.adminforge.de（Android 端雙中繼鏡像，兩邊都送都收）；訂閱兩邊都訂。
+   配對碼只存 localStorage，不上傳。 */
+const SERVERS = ["ntfy.sh", "ntfy.adminforge.de"];
+const PUBLISH_SERVER = "ntfy.adminforge.de";
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem("wnpc_" + k); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("wnpc_" + k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem("wnpc_" + k); } catch (e) {} }
+};
+let code = LS.get("code", "");
+let parentName = LS.get("name", "");
+let parentId = LS.get("parentId", "");
+if (!parentId) {
+  parentId = (crypto.randomUUID ? crypto.randomUUID() :
+    "web-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+  LS.set("parentId", parentId);
+}
+let policy = loadJson("policy", defaultPolicy());
+let report = null;
+let messages = loadJson("messages", []);
+let lastSentAt = Number(LS.get("lastSentAt", "0")) || 0;
+let streams = [];
+let toastTimer = null;
+let allowedExpanded = true; // v21 允許中區塊可收合
+
+function loadJson(k, d) { try { return JSON.parse(LS.get(k, "")) || d; } catch (e) { return d; } }
+function saveJson(k, v) { LS.set(k, JSON.stringify(v)); }
+function defaultPolicy() {
+  return { locked: true, kidMode: false, kidModeStartedAt: 0, rules: {},
+    tempGrants: {}, tempGrantTombstones: {}, parentId: "", parentName: "",
+    seq: 0, updatedAt: 0, type: "policy" };
+}
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = "none", 3400);
+}
+function fmtTime(ts) {
+  if (!ts) return "—";
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, "0");
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function displayName(n) { const t = String(n || "").trim().slice(0, 20); return t || "家長"; }
+
+/* ---------- 配對碼檢查（與 Android 相同檢查碼） ---------- */
+function normalizeCode(raw) { return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+function checkChar(body) {
+  let sum = 0;
+  for (let i = 0; i < body.length; i++) {
+    const idx = CODE_ALPHABET.indexOf(body[i]);
+    if (idx < 0) return CODE_ALPHABET[0];
+    sum += (idx + 1) * (i + 3);
+  }
+  return CODE_ALPHABET[sum % CODE_ALPHABET.length];
+}
+function isValidCode(c) {
+  return c.length === 8 && [...c].every(ch => CODE_ALPHABET.includes(ch)) &&
+    checkChar(c.slice(0, 7)) === c[7];
+}
+function prettyCode(c) { return c.slice(0, 4) + "-" + c.slice(4); }
+
+/* ---------- 加密協定（WebCrypto，與 Android 相同） ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+async function sha256Hex(s) {
+  const buf = await crypto.subtle.digest("SHA-256", enc.encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function topic(dir) { return "wnpc-" + (await sha256Hex(code + "-topic-" + dir)).slice(0, 40); }
+let keyCache = null, keyCacheCode = "";
+async function aesKey() {
+  if (keyCache && keyCacheCode === code) return keyCache;
+  const raw = await crypto.subtle.digest("SHA-256", enc.encode(code + "-key"));
+  keyCache = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+  keyCacheCode = code;
+  return keyCache;
+}
+function b64encode(bytes) {
+  let s = ""; const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH)
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
+}
+function b64decode(s) {
+  const bin = atob(s.trim()); const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function encryptText(plain) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv }, await aesKey(), enc.encode(plain)));
+  const all = new Uint8Array(12 + ct.length);
+  all.set(iv); all.set(ct, 12);
+  return b64encode(all);
+}
+async function decryptText(b64) {
+  try {
+    const raw = b64decode(b64);
+    const pt = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: raw.slice(0, 12) }, await aesKey(), raw.slice(12));
+    return dec.decode(pt);
+  } catch (e) { return null; }
+}
+async function gzipB64(text) {
+  if (typeof CompressionStream === "undefined") return null;
+  try {
+    const stream = new Blob([enc.encode(text)]).stream()
+      .pipeThrough(new CompressionStream("gzip"));
+    return b64encode(new Uint8Array(await new Response(stream).arrayBuffer()));
+  } catch (e) { return null; }
+}
+async function gunzipB64(b64) {
+  if (typeof DecompressionStream === "undefined") return null;
+  try {
+    const stream = new Blob([b64decode(b64)]).stream()
+      .pipeThrough(new DecompressionStream("gzip"));
+    return dec.decode(await new Response(stream).arrayBuffer());
+  } catch (e) { return null; }
+}
+async function encodePayload(plain) {
+  const gz = await gzipB64(plain);
+  return gz ? "GZ1:" + gz : plain; // Android 端無 GZ1 前綴就當原文，相容
+}
+async function decodePayload(s) {
+  if (!s.startsWith("GZ1:")) return s;
+  const out = await gunzipB64(s.slice(4));
+  return out == null ? s : out;
+}
+
+/* ---------- 中繼送收 ---------- */
+async function postRaw(dir, body) {
+  const t = await topic(dir);
+  const res = await fetch("https://" + PUBLISH_SERVER + "/" + t, {
+    method: "POST", headers: { "Content-Type": "text/plain; charset=utf-8" }, body
+  });
+  if (!res.ok) throw new Error("中繼回應 HTTP " + res.status);
+}
+async function relaySend(dir, plainJson) {
+  const encoded = await encodePayload(plainJson);
+  const single = await encryptText(encoded);
+  if (enc.encode(single).length < 3500) { await postRaw(dir, single); return; }
+  const pieces = [];
+  for (let i = 0; i < encoded.length; i += 2200) pieces.push(encoded.slice(i, i + 2200));
+  const cid = (await sha256Hex(code + Date.now() + Math.random())).slice(0, 16);
+  for (let i = 0; i < pieces.length; i++) {
+    const env = JSON.stringify({ type: "__chunk", cid, i, n: pieces.length, d: pieces[i] });
+    await postRaw(dir, await encryptText(env));
+  }
+}
+const chunkBuf = new Map();
+async function handleWireMessage(b64) {
+  const plain = await decryptText(b64);
+  if (plain == null) return;
+  let env = null;
+  try { env = JSON.parse(plain); } catch (e) {}
+  if (env && env.type === "__chunk") {
+    let parts = chunkBuf.get(env.cid);
+    if (!parts) { parts = new Map(); chunkBuf.set(env.cid, parts); }
+    parts.set(env.i, env.d);
+    if (parts.size >= env.n) {
+      let joined = "";
+      for (let i = 0; i < env.n; i++) joined += parts.get(i) || "";
+      chunkBuf.delete(env.cid);
+      onPlainMessage(await decodePayload(joined));
+    }
+    return;
+  }
+  onPlainMessage(await decodePayload(plain));
+}
+async function pollOnce() {
+  if (!isValidCode(code)) return;
+  for (const server of SERVERS) {
+    for (const dir of ["c2p", "p2c"]) {
+      try {
+        const t = await topic(dir);
+        const res = await fetch("https://" + server + "/" + t + "/json?poll=1&since=12h");
+        if (!res.ok) continue;
+        const text = await res.text();
+        for (const line of text.split("\n")) {
+          if (!line.trim()) continue;
+          try {
+            const o = JSON.parse(line);
+            if (o.event === "message" && o.message) await handleWireMessage(o.message);
+          } catch (e) {}
+        }
+      } catch (e) {}
+    }
+  }
+}
+function startStreams() {
+  stopStreams();
+  if (!isValidCode(code)) return;
+  for (const server of SERVERS) {
+    for (const dir of ["c2p", "p2c"]) startOneStream(server, dir);
+  }
+}
+function stopStreams() {
+  for (const s of streams) { s.stop = true; try { s.ctrl.abort(); } catch (e) {} }
+  streams = [];
+}
+async function startOneStream(server, dir) {
+  const state = { stop: false, ctrl: new AbortController() };
+  streams.push(state);
+  let since = Math.floor(Date.now() / 1000) - 120;
+  let backoff = 1000;
+  while (!state.stop) {
+    try {
+      const t = await topic(dir);
+      const res = await fetch("https://" + server + "/" + t + "/json?since=" + since,
+        { signal: state.ctrl.signal, headers: { "Accept": "application/x-ndjson" } });
+      if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+      backoff = 1000;
+      setConnInfo("已連線（即時同步中）");
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      while (!state.stop) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, idx); buf = buf.slice(idx + 1);
+          if (!line.trim()) continue;
+          try {
+            const o = JSON.parse(line);
+            if (o.time) since = Math.max(since, o.time - 5);
+            if (o.event === "message" && o.message) await handleWireMessage(o.message);
+          } catch (e) {}
+        }
+      }
+    } catch (e) {
+      if (state.stop) return;
+      setConnInfo("連線中斷，自動重連中…（打開頁面也會自動補齊訊息）");
+    }
+    if (state.stop) return;
+    await new Promise(r => setTimeout(r, backoff));
+    backoff = Math.min(backoff * 2, 30000);
+    state.ctrl = new AbortController();
+  }
+}
+function setConnInfo(s) { const el = $("connInfo"); if (el) el.textContent = "連線狀態：" + s; }
+
+/* ---------- 政策合併（與 Android v20 相同規則） ---------- */
+function normalizePolicy(p) {
+  const out = JSON.parse(JSON.stringify(p || {}));
+  if (out.locked === undefined)
+    out.locked = !!(out.whitelistMode || out.instantBlock);
+  out.kidMode = !!out.locked && !!out.kidMode;
+  if (!out.kidMode) out.kidModeStartedAt = 0;
+  for (const k of ["whitelistMode","instantBlock","downtimeEnabled","downtimeStart",
+    "downtimeEnd","dailyLimitMin","launcherPullback"]) delete out[k];
+  out.rules = out.rules || {};
+  for (const k of Object.keys(out.rules))
+    if (out.rules[k] !== "allow") out.rules[k] = "normal";
+  out.tempGrants = out.tempGrants || {};
+  out.tempGrantTombstones = out.tempGrantTombstones || {};
+  out.seq = out.seq || 0; out.updatedAt = out.updatedAt || 0;
+  out.parentId = out.parentId || ""; out.parentName = out.parentName || "";
+  out.type = "policy";
+  return out;
+}
+function compareVersion(a, b) {
+  if ((a.seq || 0) !== (b.seq || 0)) return (a.seq || 0) > (b.seq || 0) ? 1 : -1;
+  if ((a.updatedAt || 0) !== (b.updatedAt || 0))
+    return (a.updatedAt || 0) > (b.updatedAt || 0) ? 1 : -1;
+  return String(a.parentId || "").localeCompare(String(b.parentId || ""));
+}
+function grantEvent(p, pkg) {
+  const g = (p.tempGrants || {})[pkg];
+  if (g == null) return null;
+  if (typeof g === "object") return g.until > 0 ? { setAt: g.setAt || 0, until: g.until } : null;
+  return g > 0 ? { setAt: 0, until: g } : null;
+}
+function grantUntil(p, pkg) { const e = grantEvent(p, pkg); return e ? e.until : 0; }
+function mergePolicies(localIn, remoteIn) {
+  const local = normalizePolicy(localIn), remote = normalizePolicy(remoteIn);
+  const winner = compareVersion(remote, local) > 0 ? remote : local;
+  const out = normalizePolicy(winner);
+  const now = Date.now();
+  const pkgs = new Set();
+  for (const pol of [local, remote]) {
+    Object.keys(pol.tempGrants).forEach(k => pkgs.add(k));
+    Object.keys(pol.tempGrantTombstones).forEach(k => pkgs.add(k));
+  }
+  const grantsOut = {}, tombsOut = {};
+  for (const pkg of pkgs) {
+    const cancelledAt = Math.max(
+      local.tempGrantTombstones[pkg] || 0, remote.tempGrantTombstones[pkg] || 0);
+    const events = [grantEvent(local, pkg), grantEvent(remote, pkg)]
+      .filter(e => e && (e.setAt > cancelledAt || cancelledAt === 0))
+      .filter(e => e.until > now);
+    if (events.length) {
+      grantsOut[pkg] = {
+        until: Math.max(...events.map(e => e.until)),
+        setAt: Math.max(...events.map(e => e.setAt))
+      };
+    }
+    if (cancelledAt > 0 && now - cancelledAt < 7 * 24 * 3600 * 1000)
+      tombsOut[pkg] = cancelledAt;
+  }
+  out.tempGrants = grantsOut;
+  out.tempGrantTombstones = tombsOut;
+  return out;
+}
+function putGrant(p, pkg, minutes) {
+  const now = Date.now();
+  p.tempGrants[pkg] = { until: now + minutes * 60 * 1000, setAt: now };
+}
+function cancelGrant(p, pkg) {
+  delete p.tempGrants[pkg];
+  p.tempGrantTombstones[pkg] = Date.now();
+}
+async function sendPolicy() {
+  policy = normalizePolicy(policy);
+  policy.parentId = parentId;
+  policy.parentName = parentName;
+  policy.seq = Math.max(Date.now(), (policy.seq || 0) + 1);
+  policy.updatedAt = Date.now();
+  saveJson("policy", policy);
+  lastSentAt = Date.now(); LS.set("lastSentAt", String(lastSentAt));
+  renderAll();
+  try {
+    await relaySend("p2c", JSON.stringify(policy));
+    toast("已送出，目標約 2 秒內同步到平板");
+  } catch (e) {
+    toast("送不出去（" + e.message + "），請檢查網路後再操作一次");
+  }
+  renderAll();
+}
+
+/* ---------- 訊息 ---------- */
+function sanitizeMsg(o) {
+  const now = Date.now();
+  return {
+    type: "chat", id: String(o.id || "").slice(0, 64),
+    ts: (o.ts > 0 && o.ts <= now + 86400000) ? o.ts : now,
+    from: o.from === "parent" ? "parent" : "child",
+    kind: ["request", "system"].includes(o.kind) ? o.kind : "text",
+    text: String(o.text || "").slice(0, 500),
+    pkg: String(o.pkg || "").slice(0, 120),
+    appName: String(o.appName || "").slice(0, 60),
+    minutes: Math.max(0, Math.min(1440, o.minutes || 0)),
+    requestId: String(o.requestId || "").slice(0, 64),
+    status: String(o.status || "").slice(0, 20),
+    parentId: String(o.parentId || "").slice(0, 64),
+    parentName: String(o.parentName || "").trim().slice(0, 20),
+    handledById: String(o.handledById || "").slice(0, 64),
+    handledByName: String(o.handledByName || "").trim().slice(0, 20),
+    sent: o.sent !== false
+  };
+}
+function addMessage(raw) {
+  const msg = sanitizeMsg(raw);
+  if (!msg.id || messages.some(m => m.id === msg.id)) return false;
+  // v22 系統訊息去重：同一申請同一結果只留一則，優先標操作者名稱的
+  if (msg.kind === "system" && msg.requestId && msg.status) {
+    const dup = messages.findIndex(m => sameSystemResult(m, msg));
+    if (dup >= 0) {
+      if (messages[dup].parentName || !msg.parentName) return false;
+      messages[dup] = msg;
+      saveJson("messages", messages);
+      return true;
+    }
+  }
+  messages.push(msg);
+  if (msg.kind === "system" && msg.requestId && msg.status) {
+    const req = messages.find(m => m.id === msg.requestId);
+    if (req) {
+      req.status = msg.status;
+      req.handledById = msg.parentId;
+      req.handledByName = msg.parentName;
+    }
+  }
+  messages.sort((a, b) => a.ts - b.ts);
+  messages = messages.slice(-200);
+  saveJson("messages", messages);
+  return true;
+}
+function newMessage(kind, text, extra) {
+  return sanitizeMsg(Object.assign({
+    id: crypto.randomUUID ? crypto.randomUUID() :
+      "web-" + Date.now() + "-" + Math.random().toString(16).slice(2),
+    ts: Date.now(), from: "parent", kind, text,
+    parentId, parentName, sent: false
+  }, extra || {}));
+}
+async function sendChat(msg) {
+  addMessage(msg);
+  renderMessages();
+  try {
+    await relaySend("p2c", JSON.stringify(msg));
+    const m = messages.find(x => x.id === msg.id);
+    if (m) { m.sent = true; saveJson("messages", messages); }
+  } catch (e) {
+    toast("訊息還沒送出（" + e.message + "），已先存好，網路恢復後重新整理會補送");
+  }
+  renderMessages();
+}
+async function resendUnsent() {
+  for (const m of messages.filter(x => !x.sent && x.from === "parent" &&
+      x.parentId === parentId)) {
+    try {
+      await relaySend("p2c", JSON.stringify(m));
+      m.sent = true; saveJson("messages", messages);
+    } catch (e) { break; }
+  }
+  renderMessages();
+}
+function notify(title, body) {
+  try {
+    if ("Notification" in window && Notification.permission === "granted" &&
+        document.hidden) new Notification(title, { body });
+  } catch (e) {}
+}
+
+/* ---------- 收到訊息分派 ---------- */
+function onPlainMessage(plain) {
+  let o = null;
+  try { o = JSON.parse(plain); } catch (e) { return; }
+  if (o.type === "report") {
+    if (!report || (o.ts || 0) >= (report.ts || 0)) { report = o; renderAll(); }
+  } else if (o.type === "policy") {
+    if (o.parentId === parentId) return; // 自己的回聲
+    const before = JSON.stringify(policy);
+    policy = mergePolicies(policy, o);
+    if (JSON.stringify(policy) !== before) {
+      saveJson("policy", policy);
+      renderAll();
+    }
+  } else if (o.type === "chat") {
+    const isOwn = o.from === "parent" && o.parentId === parentId;
+    if (addMessage(o)) {
+      renderMessages(); updateTabBadge();
+      if (!isOwn && o.from === "child") {
+        notify(o.kind === "request" ? "小孩申請暫時開放 App" : "小孩傳訊息給你",
+          o.kind === "request"
+            ? "想要開啟「" + o.appName + "」" + o.minutes + " 分鐘"
+            : String(o.text || "").slice(0, 80));
+        if (o.kind === "request") toast("小孩申請暫時開放「" + o.appName + "」");
+      }
+    }
+  }
+}
+
+/* ---------- 畫面 ---------- */
+function renderAll() { renderHome(); renderApps(); renderMessages(); updateTabBadge(); }
+function renderHome() {
+  policy = normalizePolicy(policy);
+  $("lockSwitch").checked = !!policy.locked;
+  const diag = report && report.diagnostics;
+  const ack = report ? (report.ackSeq || 0) : 0;
+  $("lockSync").textContent = !report ? "尚未與平板同步：還沒收到平板回報"
+    : (policy.seq > 0 && ack < policy.seq)
+      ? "⏳ 等待平板確認最新設定…"
+      : "✓ 已與平板同步";
+  $("lockSync").className = "small" +
+    ((report && !(policy.seq > 0 && ack < policy.seq)) ? "" : " warn");
+  const kidOn = policy.locked && policy.kidMode;
+  $("kidModeBox").innerHTML = kidOn
+    ? '<p><span class="pill pillOrange">小孩模式開啟中</span></p>' +
+      '<p class="caption">平板已切到窩泥桌面，只顯示常用的 App。要退出小孩模式，把上面「鎖住平板」關掉即可。</p>'
+    : '<button class="primary" id="kidBtn">遠端啟動小孩模式</button>' +
+      '<p class="caption">不在家、小孩在用平板時按這個：平板會自動跳到窩泥桌面並鎖住，只剩下常用的 App。</p>';
+  const kidBtn = $("kidBtn");
+  if (kidBtn) kidBtn.onclick = () => {
+    policy.locked = true; policy.kidMode = true;
+    policy.kidModeStartedAt = Date.now();
+    sendPolicy();
+  };
+  const box = $("statusBox");
+  if (!report) {
+    box.innerHTML = "等待平板回報中…請確認平板開機連網、配對碼正確。" +
+      "<br>最近操作：" + esc(displayName(policy.parentName));
+    return;
+  }
+  const tabletLocked = diag ? !!diag.tabletLocked : !!policy.locked;
+  let html = "";
+  html += '<span class="pill ' + (tabletLocked ? "pillOrange" : "pillGreen") + '">' +
+    (tabletLocked ? "平板目前：已鎖住" : "平板目前：未鎖定") + "</span> ";
+  if (diag && diag.kidMode) html += '<span class="pill pillOrange">小孩模式開啟中</span>';
+  html += "<br>最近操作：" + esc(displayName(
+    diag ? diag.policyParentName : policy.parentName)) +
+    "（你是" + esc(displayName(parentName)) + "）";
+  if (diag && diag.desktopModeLabel)
+    html += "<br>平板桌面模式：" + esc(diag.desktopModeLabel);
+  const grants = diag && diag.tempGrants;
+  if (grants && grants.length)
+    html += "<br>臨時開放中：" + grants.map(g =>
+      esc(g.name) + " 剩約 " + g.remainMin + " 分鐘").join("、");
+  html += "<br>今日總使用：" + (report.totalMinutes || 0) + " 分鐘";
+  html += "<br>平板最後回報：" + fmtTime(report.ts);
+  const ageMin = Math.floor((Date.now() - (report.ts || 0)) / 60000);
+  if (ageMin >= 25)
+    html += '<br><span class="warn">⚠ 平板已 ' + ageMin +
+      " 分鐘沒回報，可能被移除、關機或斷網。</span>";
+  box.innerHTML = html;
+}
+/* v21 允許中：常用與臨時集中一區，同一 App 兩者都有時一列兩個標示與兩個取消鈕 */
+function allowedEntries() {
+  policy = normalizePolicy(policy);
+  const now = Date.now();
+  const nameByPkg = {};
+  for (const a of (report && report.apps) || []) nameByPkg[a.pkg] = a.name;
+  const pkgs = new Set();
+  for (const k of Object.keys(policy.rules))
+    if (policy.rules[k] === "allow") pkgs.add(k);
+  for (const k of Object.keys(policy.tempGrants))
+    if (grantUntil(policy, k) > now) pkgs.add(k);
+  pkgs.delete("com.wonnee.parental");
+  return [...pkgs].map(pkg => ({
+    pkg, name: nameByPkg[pkg] || pkg,
+    common: policy.rules[pkg] === "allow",
+    until: grantUntil(policy, pkg) > now ? grantUntil(policy, pkg) : 0
+  })).sort((a, b) => (b.common - a.common) || a.name.localeCompare(b.name));
+}
+function renderAllowed() {
+  const box = $("allowedBox");
+  if (!box) return;
+  const entries = allowedEntries();
+  const commonCnt = entries.filter(e => e.common).length;
+  const tempCnt = entries.filter(e => e.until > 0).length;
+  const sum = $("allowedSummary");
+  if (sum) sum.textContent =
+    "允許中：常用 " + commonCnt + " 個 · 臨時開放中 " + tempCnt + " 個 ›";
+  let html = '<div class="sectionHead" id="allowedHead"><h3>允許中</h3>' +
+    '<span class="pill pillGreen">常用 ' + commonCnt + " 個 · 臨時 " + tempCnt + " 個</span>" +
+    '<span class="grow"></span><span>' + (allowedExpanded ? "⌄" : "›") + "</span></div>";
+  if (allowedExpanded) {
+    if (!entries.length) {
+      html += '<p class="caption">目前沒有允許中的 App。鎖住時桌面只剩窩泥家長守護；' +
+        "要開放哪個 App，到下方「其他 App（鎖住中）」設定就好。</p>";
+    }
+    const now = Date.now();
+    for (const e of entries) {
+      const remainMin = e.until > now ? Math.floor((e.until - now) / 60000) : 0;
+      const expiry = e.until ? fmtTime(e.until).split(" ")[1] : "";
+      const sub = e.common && e.until
+        ? "常用 · 臨時開放中，剩約 " + (remainMin + 1) + " 分鐘（" + expiry + " 到期）"
+        : e.common ? "常用 · 鎖住時也留在桌面上能用"
+        : "臨時開放中，剩約 " + (remainMin + 1) + " 分鐘（" + expiry + " 到期）";
+      const cancelBtns = (e.common
+        ? '<button class="dangerBtn smallBtn" data-cancel-common="' + esc(e.pkg) + '">取消常用</button>' : "") +
+        (e.until
+        ? '<button class="dangerBtn smallBtn" data-cancel-temp="' + esc(e.pkg) + '">' +
+          (e.common ? "取消臨時開放" : "取消開放") + "</button>" : "");
+      html += '<div class="allowedRow ' + (e.common ? "allowedCommon" : "allowedTemp") + '">' +
+        '<div class="row"><div class="avatar">' + esc(e.name.trim().charAt(0) || "?") + "</div>" +
+        '<div class="grow"><div class="appName">' + esc(e.name) + "</div>" +
+        '<div class="small">' + esc(sub) + "</div></div>" +
+        (e.common && e.until ? "" : cancelBtns) + "</div>" +
+        (e.common && e.until ? '<div class="btnRow">' + cancelBtns + "</div>" : "") +
+        "</div>";
+    }
+  }
+  box.innerHTML = html;
+  $("allowedHead").onclick = () => { allowedExpanded = !allowedExpanded; renderAllowed(); };
+  box.querySelectorAll("button[data-cancel-common]").forEach(btn => {
+    btn.onclick = () => {
+      const pkg = btn.getAttribute("data-cancel-common");
+      const e = allowedEntries().find(x => x.pkg === pkg);
+      policy.rules[pkg] = "normal";
+      toast("已取消「" + (e ? e.name : pkg) + "」的常用，約 2 秒後從平板桌面消失");
+      sendPolicy();
+    };
+  });
+  box.querySelectorAll("button[data-cancel-temp]").forEach(btn => {
+    btn.onclick = () => {
+      const pkg = btn.getAttribute("data-cancel-temp");
+      const e = allowedEntries().find(x => x.pkg === pkg);
+      cancelGrant(policy, pkg); // 墓碑：舊政策救不回來
+      toast("已取消「" + (e ? e.name : pkg) + "」的臨時開放，約 2 秒後從平板桌面消失");
+      sendPolicy();
+    };
+  });
+}
+function renderApps() {
+  renderAllowed();
+  const box = $("appList");
+  if (!report || !report.apps) {
+    box.innerHTML = '<p class="caption">還沒收到平板 App 清單，請確認平板開機連網、配對碼正確。</p>';
+    return;
+  }
+  const allowedPkgs = new Set(allowedEntries().map(e => e.pkg));
+  const q = ($("appSearch").value || "").trim().toLowerCase();
+  const now = Date.now();
+  let html = "", matched = 0;
+  for (const app of report.apps) {
+    if (app.pkg === "com.wonnee.parental") continue;
+    if (allowedPkgs.has(app.pkg)) continue; // 已在上方允許中
+    if (q && !app.name.toLowerCase().includes(q) &&
+        !app.pkg.toLowerCase().includes(q)) continue;
+    matched++;
+    const rule = policy.rules[app.pkg] || "normal";
+    const until = grantUntil(policy, app.pkg);
+    const remainMin = Math.floor((until - now) / 60000);
+    const pill = remainMin > 0
+      ? '<span class="pill pillOrange">臨時開放中 · 剩約 ' + (remainMin + 1) + " 分</span>"
+      : rule === "allow" ? '<span class="pill pillGreen">常用</span>'
+      : policy.locked ? '<span class="pill pillGray">已隱藏</span>'
+      : '<span class="pill pillGray">未鎖定可用</span>';
+    html += '<div class="appRow"><div class="row"><div class="grow">' +
+      '<div class="appName">' + esc(app.name) + "</div>" +
+      '<div class="small">今日 ' + (app.minutes || 0) + " 分鐘" +
+      (app.suggest && rule !== "allow" ? " · 建議設為常用（" + esc(app.suggest) + "）" : "") +
+      "</div></div>" + pill + "</div>" +
+      '<div class="btnRow">' +
+      '<button class="secondary smallBtn" data-act="rule" data-pkg="' + esc(app.pkg) + '">' +
+      (rule === "allow" ? "取消常用" : "設為常用") + "</button>" +
+      (remainMin > 0
+        ? '<button class="dangerBtn smallBtn" data-act="cancel" data-pkg="' +
+          esc(app.pkg) + '">取消臨時開放</button>'
+        : [15, 30, 60].map(m =>
+            '<button class="secondary smallBtn" data-act="grant" data-min="' + m +
+            '" data-pkg="' + esc(app.pkg) + '">開放 ' + m + " 分鐘</button>").join("")) +
+      "</div></div>";
+  }
+  box.innerHTML = matched ? html : '<p class="caption">' + (q
+    ? "其他 App 裡找不到符合的 App（已允許的在上方允許中）。"
+    : "其他 App 都已在上方允許中了。") + "</p>";
+  box.querySelectorAll("button[data-act]").forEach(btn => {
+    btn.onclick = () => {
+      const pkg = btn.getAttribute("data-pkg");
+      const app = (report.apps || []).find(a => a.pkg === pkg);
+      const name = app ? app.name : pkg;
+      if (btn.dataset.act === "rule") {
+        policy.rules[pkg] = policy.rules[pkg] === "allow" ? "normal" : "allow";
+        toast(policy.rules[pkg] === "allow"
+          ? "已把「" + name + "」設為常用" : "已取消「" + name + "」的常用");
+      } else if (btn.dataset.act === "cancel") {
+        cancelGrant(policy, pkg);
+        toast("已取消「" + name + "」的臨時開放");
+      } else {
+        putGrant(policy, pkg, Number(btn.dataset.min));
+        toast("已臨時開放「" + name + "」" + btn.dataset.min + " 分鐘，到期自動收回");
+      }
+      sendPolicy();
+    };
+  });
+}
+function namedSystem(m) {
+  return !!m.parentName && !String(m.text || "").startsWith("家長");
+}
+function systemResultKey(m) {
+  if (m.kind !== "system") return null;
+  const text = String(m.text || "");
+  const status = m.status || (text.includes("已開放") ? "approved"
+    : text.includes("先不要") ? "rejected" : "");
+  if (!status) return null;
+  const app = m.appName || ((text.match(/「([^」]+)」/) || [])[1] || "");
+  if (!app) return null;
+  let minutes = m.minutes || 0;
+  if (!minutes) minutes = Number((text.match(/(\d+)\s*分鐘/) || [])[1] || 0);
+  return status + "|" + app + "|" + minutes;
+}
+function sameSystemResult(a, b) {
+  if (a.kind !== "system" || b.kind !== "system") return false;
+  if (a.requestId && b.requestId)
+    return a.requestId === b.requestId && a.status && a.status === b.status;
+  const ka = systemResultKey(a);
+  if (!ka || ka !== systemResultKey(b)) return false;
+  return !a.ts || !b.ts || Math.abs(a.ts - b.ts) <= 10 * 60 * 1000;
+}
+function renderMessages() {
+  const box = $("msgList");
+  if (!box) return;
+  if (!messages.length) {
+    box.innerHTML = '<p class="caption">還沒有訊息。小孩傳訊息或申請暫時開放 App 時，會出現在這裡。</p>';
+    return;
+  }
+  let html = "";
+  const deduped = [];
+  for (const m of messages) {
+    // v23：空白/未完成訊息不顯示空白泡泡
+    if ((m.kind === "text" || m.kind === "system") && !String(m.text || "").trim()) continue;
+    if (m.kind === "request" && !m.appName && !m.pkg) continue;
+    if (m.kind === "system") {
+      const idx = deduped.findIndex(x => sameSystemResult(x, m));
+      if (idx >= 0) {
+        if (!namedSystem(deduped[idx]) && namedSystem(m)) deduped[idx] = m;
+        continue;
+      }
+    }
+    deduped.push(m);
+  }
+  for (const m of deduped) {
+    if (m.kind === "system") {
+      html += '<div class="sysPill"><span class="pill pillOrange">' +
+        esc(m.text) + "</span></div>";
+      continue;
+    }
+    const mine = m.from === "parent" &&
+      (!m.parentId || m.parentId === parentId);
+    const sender = m.from === "child" ? "小孩"
+      : mine ? "你（" + displayName(parentName) + "）"
+      : displayName(m.parentName);
+    html += '<div class="bubbleRow ' + (mine ? "mine" : "theirs") +
+      '"><div class="bubble' + (m.kind === "request" ? " request" : "") + '">' +
+      '<div class="sender">' + esc(sender) + "</div>";
+    if (m.kind === "request") {
+      html += "<div>申請暫時開放</div><b>「" + esc(m.appName) + "」" +
+        m.minutes + " 分鐘</b>";
+      if (m.text) html += "<div>" + esc(m.text) + "</div>";
+      html += '<div class="sender" style="margin-top:6px">' + (
+        m.status === "approved" ? displayName(m.handledByName) + "已開放"
+        : m.status === "rejected" ? displayName(m.handledByName) + "先不要"
+        : "等家長決定") + "</div>";
+      if (!m.status) {
+        html += '<div class="reqBtns">' + [15, 30, 60].map(min =>
+          '<button class="secondary smallBtn" data-approve="' + m.id +
+          '" data-min="' + min + '">開放 ' + min + " 分鐘</button>").join("") +
+          '<button class="dangerBtn smallBtn" data-reject="' + m.id + '">先不要</button></div>';
+      }
+    } else {
+      html += "<div>" + esc(m.text) + "</div>";
+    }
+    html += '<div class="btime">' + fmtTime(m.ts) +
+      (mine && !m.sent ? " · 尚未送出" : "") + "</div></div></div>";
+  }
+  // v24：聊天區內部捲動，原本在底部附近就捲到最新一則
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  box.innerHTML = html;
+  if (nearBottom) box.scrollTop = box.scrollHeight;
+  box.querySelectorAll("button[data-approve]").forEach(btn => {
+    btn.onclick = () => approveRequest(btn.getAttribute("data-approve"),
+      Number(btn.dataset.min));
+  });
+  box.querySelectorAll("button[data-reject]").forEach(btn => {
+    btn.onclick = () => rejectRequest(btn.getAttribute("data-reject"));
+  });
+  // v23：訊息頁不放說明文字（說明在設定分頁），聊天區占滿版面
+}
+function updateTabBadge() {
+  const readAt = Number(LS.get("readAt", "0")) || 0;
+  const unread = messages.filter(m => m.ts > readAt &&
+    (m.from === "child" ||
+      (m.from === "parent" && m.parentId && m.parentId !== parentId))).length;
+  $("tabMsg").textContent = unread > 0 ? "訊息 ●" + unread : "訊息";
+}
+async function approveRequest(id, minutes) {
+  const req = messages.find(m => m.id === id);
+  if (!req) return;
+  if (req.status) {
+    toast("這個申請已由" + displayName(req.handledByName) + "處理了");
+    renderMessages(); return;
+  }
+  putGrant(policy, req.pkg, minutes);
+  await sendPolicy();
+  req.status = "approved"; req.handledById = parentId; req.handledByName = parentName;
+  saveJson("messages", messages);
+  await sendChat(newMessage("system",
+    displayName(parentName) + "已開放「" + req.appName + "」" + minutes + " 分鐘",
+    { id: "sys-" + id + "-approved", pkg: req.pkg, appName: req.appName, minutes, requestId: id, status: "approved" }));
+  toast("已開放「" + req.appName + "」" + minutes + " 分鐘，平板圖示約 2 秒內出現");
+}
+async function rejectRequest(id) {
+  const req = messages.find(m => m.id === id);
+  if (!req) return;
+  if (req.status) {
+    toast("這個申請已由" + displayName(req.handledByName) + "處理了");
+    renderMessages(); return;
+  }
+  const reply = (prompt("先不要開放「" + req.appName + "」，回覆小孩一句話（可以不寫）") || "")
+    .trim().slice(0, 500);
+  const cur = messages.find(m => m.id === id);
+  if (cur && cur.status) {
+    toast("這個申請已由" + displayName(cur.handledByName) + "處理了");
+    renderMessages(); return;
+  }
+  req.status = "rejected"; req.handledById = parentId; req.handledByName = parentName;
+  saveJson("messages", messages);
+  await sendChat(newMessage("system",
+    displayName(parentName) + "先不要開放「" + req.appName + "」" +
+      (reply ? "：" + reply : ""),
+    { id: "sys-" + id + "-rejected", pkg: req.pkg, appName: req.appName, requestId: id, status: "rejected" }));
+}
+
+/* ---------- 啟動與事件 ---------- */
+function showMain() {
+  $("setupView").classList.add("hidden");
+  $("mainView").classList.remove("hidden");
+  $("tabBar").classList.remove("hidden");
+  $("headerSub").textContent = "家長網頁版 · 你是" + displayName(parentName);
+  $("nameInput").value = parentName;
+  $("curCode").textContent = prettyCode(code);
+  renderAll();
+  startStreams();
+  pollOnce().then(() => { renderAll(); resendUnsent(); });
+}
+function showSetup() {
+  $("setupView").classList.remove("hidden");
+  $("mainView").classList.add("hidden");
+  $("tabBar").classList.add("hidden");
+  if (parentName) $("setupName").value = parentName;
+}
+async function connectWith(newCode, name) {
+  code = newCode; parentName = name.slice(0, 20);
+  LS.set("code", code); LS.set("name", parentName);
+  keyCache = null;
+  policy = defaultPolicy(); report = null;
+  showMain();
+  // 先拉既有政策合併採用（不能用本機預設蓋掉另一位家長的設定），沒有才送出本機狀態
+  await pollOnce();
+  renderAll();
+  if (policy.seq > 0) {
+    toast("已同步目前設定（最近操作：" + displayName(policy.parentName) + "）");
+  } else {
+    await sendPolicy();
+  }
+}
+$("setupBtn").onclick = () => {
+  const c = normalizeCode($("setupCode").value);
+  const name = $("setupName").value.trim();
+  if (!isValidCode(c)) { toast("配對碼好像打錯了，請對照平板畫面再檢查"); return; }
+  if (!name) { toast("先取一個家長名稱喔（例如媽媽）"); return; }
+  connectWith(c, name);
+};
+$("lockSwitch").onchange = e => {
+  policy.locked = e.target.checked;
+  if (!policy.locked) policy.kidMode = false;
+  sendPolicy();
+};
+$("refreshBtn").onclick = async () => {
+  toast("正在重新整理…");
+  await pollOnce(); renderAll(); resendUnsent();
+};
+$("appSearch").oninput = renderApps;
+$("allowedSummary").onclick = () => {
+  document.querySelector('nav button[data-page="Apps"]').click();
+};
+$("msgSendBtn").onclick = () => {
+  const text = $("msgInput").value.trim();
+  if (!text) { toast("先打幾個字再送出喔"); return; }
+  if (text.length > 500) { toast("訊息太長了，最多 500 個字"); return; }
+  $("msgInput").value = "";
+  sendChat(newMessage("text", text));
+};
+$("nameSaveBtn").onclick = () => {
+  const name = $("nameInput").value.trim().slice(0, 20);
+  if (!name) { toast("先填一個名字喔"); return; }
+  parentName = name; LS.set("name", name);
+  $("headerSub").textContent = "家長網頁版 · 你是" + displayName(parentName);
+  toast("好，你是「" + name + "」。之後的操作會標你的名字");
+};
+$("codeSaveBtn").onclick = () => {
+  const c = normalizeCode($("codeInput").value);
+  if (!isValidCode(c)) { toast("配對碼好像打錯了，請對照平板畫面再檢查"); return; }
+  messages = []; saveJson("messages", messages);
+  connectWith(c, parentName || "家長");
+};
+$("notifBtn").onclick = async () => {
+  if (!("Notification" in window)) {
+    toast("這個瀏覽器不支援頁面通知，申請會在打開頁面時顯示");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  toast(perm === "granted"
+    ? "通知已開啟（頁面開著時有效；關閉頁面可能收不到即時通知）"
+    : "通知未開啟，申請會在打開頁面時顯示");
+};
+$("clearBtn").onclick = () => {
+  if (!confirm("清除這支 iPhone 裡的配對碼、名稱與訊息紀錄？")) return;
+  stopStreams();
+  for (const k of ["code", "name", "policy", "messages", "readAt", "lastSentAt"])
+    LS.del(k);
+  code = ""; parentName = ""; policy = defaultPolicy();
+  report = null; messages = [];
+  showSetup();
+  toast("已清除，請重新設定");
+};
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    for (const page of ["Home", "Msg", "Apps", "Settings"])
+      $("page" + page).classList.toggle("hidden", page !== btn.dataset.page);
+    if (btn.dataset.page === "Msg") {
+      LS.set("readAt", String(Date.now()));
+      updateTabBadge();
+      pollOnce().then(renderAll);
+    }
+    if (btn.dataset.page === "Apps" || btn.dataset.page === "Home")
+      pollOnce().then(renderAll);
+  };
+});
+setInterval(() => { if (isValidCode(code)) pollOnce().then(renderAll); }, 60000);
+setInterval(() => { renderHome(); renderApps(); }, 30000); // 允許中剩餘分鐘即時更新
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && isValidCode(code)) pollOnce().then(renderAll);
+});
+if (isValidCode(code) && parentName) showMain(); else showSetup();
+</script>
+</body>
+</html>
