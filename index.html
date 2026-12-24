@@ -53,11 +53,23 @@
     background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
   .switch input:checked + .track{background:var(--orange)}
   .switch input:checked + .track:before{transform:translateX(26px)}
-  .appRow{border:1.5px solid var(--border);border-radius:18px;padding:13px 15px;margin:10px 0;background:#fffdf9}
-  .allowedRow{border-radius:18px;padding:11px 13px;margin:8px 0;border:1.5px solid var(--border)}
-  .allowedCommon{background:var(--green-bg)} .allowedTemp{background:var(--orange-soft)}
-  .avatar{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;
-    justify-content:center;font-weight:800;font-size:16px;background:#fff;color:var(--orange-dark)}
+  /* v25 應用程式收合列：與 Android 版一致，點列才展開操作 */
+  .appRow{border:1.5px solid var(--border);border-radius:22px;padding:6px 8px;margin:10px 0;background:#fffdf9}
+  .appHead{display:flex;align-items:center;gap:12px;width:100%;background:transparent;
+    color:var(--ink);text-align:left;padding:8px 6px;border-radius:16px;font-weight:400}
+  .appHead:active{background:#fff3e6}
+  .appMeta{min-width:0}
+  .appSub{color:var(--sub);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .suggestPill{display:inline-block;margin-top:6px;padding:4px 11px;border-radius:999px;
+    background:var(--orange-soft);color:var(--orange-dark);font-size:13px;font-weight:700}
+  .appChevron{color:var(--faint);font-size:22px;line-height:1;flex:none;transition:transform .18s}
+  .appRow.open .appChevron{transform:rotate(90deg)}
+  .appActions{display:none;border-top:1px solid var(--border);margin:2px 6px 4px;padding:4px 0 8px}
+  .appRow.open .appActions{display:block}
+  .allowedRow{border-radius:22px;padding:13px 15px;margin:10px 0;border:1.5px solid var(--border);background:#fffdf9}
+  .allowedCommon{background:#f4fbf5} .allowedTemp{background:#fff8f1}
+  .avatar{width:48px;height:48px;border-radius:50%;flex:none;display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:19px;background:#fff;color:var(--orange-dark)}
   .sectionHead{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0}
   .sectionHead h3{margin:0;font-size:17px}
   .appName{font-size:16px;font-weight:700}
@@ -156,7 +168,7 @@
       <div class="card">
         <h2>平板 App 清單</h2>
         <p class="caption">上方「允許中」集中所有目前允許的 App，取消不用再去長清單找；
-          下方「其他 App（鎖住中）」可以設為常用，或臨時開放一段時間。</p>
+          下方點 App 列展開，才會顯示設為常用與臨時開放。</p>
         <div id="allowedBox"></div>
         <h3 style="margin:14px 0 4px;font-size:17px">其他 App（鎖住中）</h3>
         <input type="text" id="appSearch" placeholder="搜尋 App 名稱">
@@ -218,7 +230,7 @@
 
 <script>
 "use strict";
-/* 窩泥家長守護 家長網頁版（v23 訊息頁版面，v21 允許中分區，雙家長，iPhone PWA 單檔）
+/* 窩泥家長守護 家長網頁版（v25 網頁版應用程式收合列，v23 訊息頁版面，v21 允許中分區，雙家長，iPhone PWA 單檔）
    協定與 Android 完全相同：
    - topic = "wnpc-" + sha256hex(code + "-topic-" + dir).slice(0,40)，dir = p2c / c2p
    - 金鑰 = SHA-256(code + "-key")，AES-GCM，密文 = base64(iv12 + ciphertext)
@@ -249,6 +261,7 @@ let lastSentAt = Number(LS.get("lastSentAt", "0")) || 0;
 let streams = [];
 let toastTimer = null;
 let allowedExpanded = true; // v21 允許中區塊可收合
+let expandedApps = new Set(); // v25 其他 App 收合列展開狀態（重渲染保留）
 
 function loadJson(k, d) { try { return JSON.parse(LS.get(k, "")) || d; } catch (e) { return d; } }
 function saveJson(k, v) { LS.set(k, JSON.stringify(v)); }
@@ -726,6 +739,19 @@ function renderHome() {
       " 分鐘沒回報，可能被移除、關機或斷網。</span>";
   box.innerHTML = html;
 }
+/* v25 彩色字母圓圈：依名稱雜湊選柔和色，與 Android 版感覺一致 */
+function appAvatar(name, pkg) {
+  const palette = [["#e7e2fb","#6b5ca5"],["#fde3e0","#c2504a"],["#dcf2e3","#3e8e5f"],
+    ["#ddebfb","#4a72a8"],["#fdf0c9","#a87b1f"],["#fde3f0","#b0527d"],
+    ["#dff3f2","#2f7f7a"],["#ffe8d6","#c96a24"]];
+  const seed = String(name || "") + "|" + String(pkg || "");
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  const c = palette[h % palette.length];
+  const letter = (String(name || "").trim().charAt(0) || "?").toUpperCase();
+  return '<div class="avatar" style="background:' + c[0] + ";color:" + c[1] + '">' +
+    esc(letter) + "</div>";
+}
 /* v21 允許中：常用與臨時集中一區，同一 App 兩者都有時一列兩個標示與兩個取消鈕 */
 function allowedEntries() {
   policy = normalizePolicy(policy);
@@ -775,7 +801,7 @@ function renderAllowed() {
         ? '<button class="dangerBtn smallBtn" data-cancel-temp="' + esc(e.pkg) + '">' +
           (e.common ? "取消臨時開放" : "取消開放") + "</button>" : "");
       html += '<div class="allowedRow ' + (e.common ? "allowedCommon" : "allowedTemp") + '">' +
-        '<div class="row"><div class="avatar">' + esc(e.name.trim().charAt(0) || "?") + "</div>" +
+        '<div class="row">' + appAvatar(e.name, e.pkg) +
         '<div class="grow"><div class="appName">' + esc(e.name) + "</div>" +
         '<div class="small">' + esc(sub) + "</div></div>" +
         (e.common && e.until ? "" : cancelBtns) + "</div>" +
@@ -824,17 +850,21 @@ function renderApps() {
     const rule = policy.rules[app.pkg] || "normal";
     const until = grantUntil(policy, app.pkg);
     const remainMin = Math.floor((until - now) / 60000);
-    const pill = remainMin > 0
-      ? '<span class="pill pillOrange">臨時開放中 · 剩約 ' + (remainMin + 1) + " 分</span>"
-      : rule === "allow" ? '<span class="pill pillGreen">常用</span>'
-      : policy.locked ? '<span class="pill pillGray">已隱藏</span>'
+    const open = expandedApps.has(app.pkg);
+    const pill = policy.locked
+      ? '<span class="pill pillGray">已隱藏</span>'
       : '<span class="pill pillGray">未鎖定可用</span>';
-    html += '<div class="appRow"><div class="row"><div class="grow">' +
-      '<div class="appName">' + esc(app.name) + "</div>" +
-      '<div class="small">今日 ' + (app.minutes || 0) + " 分鐘" +
-      (app.suggest && rule !== "allow" ? " · 建議設為常用（" + esc(app.suggest) + "）" : "") +
-      "</div></div>" + pill + "</div>" +
-      '<div class="btnRow">' +
+    const sub = "今日 " + (app.minutes || 0) + " 分鐘 · " +
+      (policy.locked ? "鎖住時隱藏" : "未鎖定可用");
+    html += '<div class="appRow' + (open ? " open" : "") + '">' +
+      '<button type="button" class="appHead" data-toggle="' + esc(app.pkg) +
+      '" aria-expanded="' + open + '">' + appAvatar(app.name, app.pkg) +
+      '<span class="grow appMeta"><span class="appName">' + esc(app.name) + "</span>" +
+      '<span class="appSub" style="display:block">' + esc(sub) + "</span>" +
+      (app.suggest && rule !== "allow"
+        ? '<span class="suggestPill">建議設為常用 · ' + esc(app.suggest) + "</span>" : "") +
+      "</span>" + pill + '<span class="appChevron">›</span></button>' +
+      '<div class="appActions"><div class="btnRow">' +
       '<button class="secondary smallBtn" data-act="rule" data-pkg="' + esc(app.pkg) + '">' +
       (rule === "allow" ? "取消常用" : "設為常用") + "</button>" +
       (remainMin > 0
@@ -843,11 +873,18 @@ function renderApps() {
         : [15, 30, 60].map(m =>
             '<button class="secondary smallBtn" data-act="grant" data-min="' + m +
             '" data-pkg="' + esc(app.pkg) + '">開放 ' + m + " 分鐘</button>").join("")) +
-      "</div></div>";
+      "</div></div></div>";
   }
   box.innerHTML = matched ? html : '<p class="caption">' + (q
     ? "其他 App 裡找不到符合的 App（已允許的在上方允許中）。"
     : "其他 App 都已在上方允許中了。") + "</p>";
+  box.querySelectorAll("button[data-toggle]").forEach(btn => {
+    btn.onclick = () => {
+      const pkg = btn.getAttribute("data-toggle");
+      if (expandedApps.has(pkg)) expandedApps.delete(pkg); else expandedApps.add(pkg);
+      renderApps();
+    };
+  });
   box.querySelectorAll("button[data-act]").forEach(btn => {
     btn.onclick = () => {
       const pkg = btn.getAttribute("data-pkg");
