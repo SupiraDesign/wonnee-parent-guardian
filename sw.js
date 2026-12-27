@@ -1,7 +1,7 @@
 // Only cache static app files. Never intercept relay traffic, pairing data or commands.
 const root = self.registration.scope;
 const prefix = "wonnee-parent-shell:" + root + ":";
-const cacheName = prefix + "26.1";
+const cacheName = prefix + "27.1";
 const url = path => new URL(path, root).href;
 const entry = url("index.html");
 const assets = new Set(["manifest.webmanifest", "icons/apple-touch-icon.png",
@@ -36,6 +36,12 @@ self.addEventListener("fetch", event => {
   // A first visit after an update gets the new HTML without reloading an open form.
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
+    // The icon is part of the release. Don't wait on another network request
+    // before opening the dialog or loading the page during a server outage.
+    if (!page && target.pathname.endsWith(".png")) {
+      const icon = await cache.match(key);
+      if (icon) return icon;
+    }
     let response;
     try {
       const ctrl = new AbortController();

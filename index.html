@@ -117,6 +117,49 @@
   #msgInput{min-width:0}
   #msgSendBtn{flex:none}
   #pageMsg:not(.hidden){height:calc(100dvh - 196px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+/* 申請提醒 */
+  .reminderRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #f3e7df}
+  .reminderRow .switch{flex:none}
+  .reminderRow:last-of-type{border:0}
+  .reminderRow select{font:inherit;color:var(--ink);background:#fff7ef;border:1px solid var(--border);padding:10px;border-radius:14px}
+  .reminderRow .caption{margin-top:4px;font-size:13px}
+  .switch input:focus-visible+.track{outline:3px solid #8e481a;outline-offset:3px}
+  .switch input:disabled+.track{opacity:.5}
+  .offline .reminderRow .switch{opacity:1;cursor:pointer}
+  button:disabled{cursor:not-allowed;opacity:.55}
+  #pendingBar{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:9;width:100%;margin-top:6px;background:#854217;color:white;box-shadow:0 3px 14px #6f39182a}
+  #requestDialog{max-width:396px;width:calc(100% - 32px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+    overflow:auto;overscroll-behavior:contain;padding:0;color:var(--ink);background:#fff;border:0;border-radius:28px;box-shadow:0 16px 60px #411b1238}
+  #requestDialog::backdrop{background:rgba(52,32,22,.50);backdrop-filter:blur(4px)}
+  body:has(#requestDialog[open]){overflow:hidden}
+  .reqTop{display:flex;align-items:center;gap:10px;background:#fff2e4;padding:17px 20px}
+  .reqTop img{border-radius:15px;width:44px;height:44px}
+  .reqTop strong{font-size:17px;flex:1}
+  #reqCount{font-size:13px;font-weight:700;color:#8c461b}
+  .reqBody{padding:20px;overflow-wrap:anywhere}
+  #reqWhen,#reqNote{font-size:14px;line-height:1.5;color:var(--sub)}
+  #reqApp{font-size:26px;margin:6px 0 2px;line-height:1.25;outline:none}
+  #reqDuration{font-size:18px;font-weight:700;color:#a34c18}
+  #reqReason{margin:14px 0 0;padding:12px 14px;border-radius:5px 16px 16px 16px;background:#fff7ef;white-space:pre-wrap;max-height:19vh;overflow:auto;line-height:1.6}
+  #reqNote{margin:14px 0 10px}
+  #reqError{font-size:14px;color:#a12c23;line-height:1.55;margin:10px 0}
+  #reqError:empty{display:none}
+  #grantButtons{display:flex;gap:7px}
+  #grantButtons button{flex:1;background:#ffebd9;color:#8a4116;border:2px solid transparent;padding:12px 0;font-size:16px}
+  #grantButtons button[aria-pressed=true]{border-color:#d86e20;background:#ffe2bf;color:#75350c}
+  #reqAllow{background:#367c55;margin:16px 0 9px;font-size:17px}
+  .reqFooter{display:flex;gap:8px}
+  .reqFooter button{flex:1;padding:12px 4px;font-size:15px}
+  #reqReject{color:#a0372e}
+  #reqMin{background:#f6f1ed;color:#735344}
+  #soundCheck{color:#914717;margin-top:8px}
+  #reminders h2{margin-bottom:0}
+  #requestDialog.again .reqTop{background:#ffe1bd}
+  @media (prefers-reduced-motion:no-preference){
+    #requestDialog.again .reqTop img{animation:nudge .65s ease-in-out}
+    @keyframes nudge{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+  }
+
 </style>
 </head>
 <body>
@@ -137,6 +180,7 @@
       <div class="subtitle" id="headerSub">家長網頁版（iPhone 也能一起管理）</div>
     </div>
   </header>
+  <button id="pendingBar" hidden></button>
   <div id="offlineNotice" role="status" hidden>目前離線，畫面可能是上次的資料。連線恢復後會重新同步，暫時無法傳送訊息或控制平板。</div>
   <details id="installHelp">
     <summary>如何把窩泥加入 iPhone 主畫面？</summary>
@@ -166,6 +210,7 @@
   <!-- 主畫面 -->
   <main id="mainView" class="hidden">
     <section id="pageHome">
+      <button id="soundUnlock" class="secondary smallBtn" style="margin-top:10px;color:#844313" hidden>點一下啟用並試聽申請提示音</button>
       <div class="card">
         <h2>鎖住平板</h2>
         <p class="caption">鎖住後平板桌面只會剩下設為常用（與臨時開放中）的 App，其他 App 直接隱藏；
@@ -212,6 +257,32 @@
     </section>
 
     <section id="pageSettings" class="hidden">
+<div class="card" id="reminders">
+        <h2>申請提醒</h2>
+        <div class="reminderRow">
+          <div><strong>提示音</strong>
+            <div id="soundState" class="caption" role="status">點一下「試聽提示音」確認音量。</div>
+            <button class="secondary smallBtn" id="soundCheck">試聽提示音</button>
+          </div>
+          <label class="switch"><input type="checkbox" id="soundOn" aria-label="申請提示音"><span class="track"></span></label>
+        </div>
+        <div class="reminderRow">
+          <label for="repeatEvery"><strong>未處理時再提醒</strong></label>
+          <select id="repeatEvery">
+            <option value="30">每 30 秒</option><option value="60">每 1 分鐘</option>
+            <option value="180">每 3 分鐘</option><option value="300">每 5 分鐘</option>
+            <option value="0">只提醒一次</option>
+          </select>
+        </div>
+        <div class="reminderRow">
+          <div><strong>保持螢幕常亮</strong>
+            <div id="wakeState" class="caption" role="status"></div>
+          </div>
+          <label class="switch"><input type="checkbox" id="wakeOn" aria-label="保持螢幕常亮"><span class="track"></span></label>
+        </div>
+        <p class="caption" style="margin-bottom:0">請讓窩泥保持在螢幕上。切換 App、鎖定螢幕或關閉頁面後，提醒會暫停。</p>
+      </div>
+
       <div class="card">
         <h2>我的家長名稱</h2>
         <input type="text" id="nameInput" placeholder="例如：媽媽">
@@ -233,7 +304,7 @@
         <p class="small" id="connInfo"></p>
       </div>
       <div class="card">
-        <h2>窩泥家長守護 · v26</h2>
+        <h2>窩泥家長守護 · v27</h2>
         <p id="pwaStatus" class="caption" role="status">正在檢查離線功能…</p>
         <button id="updateApp" class="secondary smallBtn">重新載入最新版本</button>
       </div>
@@ -252,11 +323,33 @@
   <button data-page="Apps">應用程式</button>
   <button data-page="Settings">設定</button>
 </nav>
-<div class="toast" id="toast"></div>
+<dialog id="requestDialog" aria-labelledby="reqTitle reqApp" aria-describedby="reqDuration reqReason">
+  <div class="reqTop">
+    <img src="./icons/icon-192.png" alt="">
+    <strong id="reqTitle">孩子的申請</strong>
+    <span id="reqCount" aria-live="polite"></span>
+  </div>
+  <div class="reqBody">
+    <div id="reqWhen"></div>
+    <h2 id="reqApp" tabindex="-1" autofocus></h2>
+    <div id="reqDuration"></div>
+    <p id="reqReason" hidden></p>
+    <div id="reqNote" aria-live="polite">選擇開放時間</div>
+    <div id="grantButtons" role="group" aria-label="選擇開放時間"></div>
+    <div id="reqError" role="alert"></div>
+    <button id="reqAllow" class="primary">核准</button>
+    <div class="reqFooter">
+      <button id="reqReject" class="dangerBtn">拒絕申請</button>
+      <button id="reqMin">縮小提醒</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 "use strict";
-/* 窩泥家長守護 家長網頁版（v26 PWA，v25 網頁版應用程式收合列，v23 訊息頁版面，v21 允許中分區，雙家長，iPhone PWA 單檔）
+/* 窩泥家長守護 家長網頁版（v27 前景申請提醒，v26 PWA，v25 網頁版應用程式收合列，v23 訊息頁版面，v21 允許中分區，雙家長，iPhone PWA 單檔）
    協定與 Android 完全相同：
    - topic = "wnpc-" + sha256hex(code + "-topic-" + dir).slice(0,40)，dir = p2c / c2p
    - 金鑰 = SHA-256(code + "-key")，AES-GCM，密文 = base64(iv12 + ciphertext)
@@ -398,11 +491,15 @@ async function decodePayload(s) {
 
 /* ---------- 中繼送收 ---------- */
 async function postRaw(dir, body) {
+  const ctrl = new AbortController();
+  const timeout = setTimeout(() => ctrl.abort(), 12000);
+  try {
   const t = await topic(dir);
   const res = await fetch("https://" + PUBLISH_SERVER + "/" + t, {
-    method: "POST", headers: { "Content-Type": "text/plain; charset=utf-8" }, body
+    signal: ctrl.signal, method: "POST", headers: { "Content-Type": "text/plain; charset=utf-8" }, body
   });
   if (!res.ok) throw new Error("中繼回應 HTTP " + res.status);
+  } finally { clearTimeout(timeout); }
 }
 async function relaySend(dir, plainJson) {
   const encoded = await encodePayload(plainJson);
@@ -632,6 +729,13 @@ function addMessage(raw) {
       return true;
     }
   }
+  // Catch up safely even when the two relay topics arrive out of order.
+  if (msg.kind === "request") {
+    const result = messages.find(m => m.kind === "system" && m.requestId === msg.id && m.status);
+    if (result) {
+      msg.status = result.status; msg.handledById = result.parentId; msg.handledByName = result.parentName;
+    }
+  }
   messages.push(msg);
   if (msg.kind === "system" && msg.requestId && msg.status) {
     const req = messages.find(m => m.id === msg.requestId);
@@ -707,13 +811,12 @@ function onPlainMessage(plain) {
   } else if (o.type === "chat") {
     const isOwn = o.from === "parent" && o.parentId === parentId;
     if (addMessage(o)) {
-      renderMessages(); updateTabBadge();
+      renderMessages(); updateTabBadge(); updateRequests();
       if (!isOwn && o.from === "child") {
         notify(o.kind === "request" ? "小孩申請暫時開放 App" : "小孩傳訊息給你",
           o.kind === "request"
             ? "想要開啟「" + o.appName + "」" + o.minutes + " 分鐘"
             : String(o.text || "").slice(0, 80));
-        if (o.kind === "request") toast("小孩申請暫時開放「" + o.appName + "」");
       }
     }
   }
@@ -1002,14 +1105,14 @@ function renderMessages() {
         m.minutes + " 分鐘</b>";
       if (m.text) html += "<div>" + esc(m.text) + "</div>";
       html += '<div class="sender" style="margin-top:6px">' + (
-        m.status === "approved" ? displayName(m.handledByName) + "已開放"
-        : m.status === "rejected" ? displayName(m.handledByName) + "先不要"
+        m.status === "approved" ? esc(displayName(m.handledByName)) + "已開放"
+        : m.status === "rejected" ? esc(displayName(m.handledByName)) + "先不要"
         : "等家長決定") + "</div>";
-      if (!m.status) {
+      if ((!m.status || m.status === "pending") && m.pkg) {
         html += '<div class="reqBtns">' + [15, 30, 60].map(min =>
-          '<button class="secondary smallBtn" data-approve="' + m.id +
+          '<button class="secondary smallBtn" data-approve="' + esc(m.id) +
           '" data-min="' + min + '">開放 ' + min + " 分鐘</button>").join("") +
-          '<button class="dangerBtn smallBtn" data-reject="' + m.id + '">先不要</button></div>';
+          '<button class="dangerBtn smallBtn" data-reject="' + esc(m.id) + '">先不要</button></div>';
       }
     } else {
       html += "<div>" + esc(m.text) + "</div>";
@@ -1022,11 +1125,11 @@ function renderMessages() {
   box.innerHTML = html;
   if (nearBottom) box.scrollTop = box.scrollHeight;
   box.querySelectorAll("button[data-approve]").forEach(btn => {
-    btn.onclick = () => approveRequest(btn.getAttribute("data-approve"),
+    btn.onclick = () => decideRequest(btn.getAttribute("data-approve"),
       Number(btn.dataset.min));
   });
   box.querySelectorAll("button[data-reject]").forEach(btn => {
-    btn.onclick = () => rejectRequest(btn.getAttribute("data-reject"));
+    btn.onclick = () => decideRequest(btn.getAttribute("data-reject"),0);
   });
   // v23：訊息頁不放說明文字（說明在設定分頁），聊天區占滿版面
 }
@@ -1037,46 +1140,293 @@ function updateTabBadge() {
       (m.from === "parent" && m.parentId && m.parentId !== parentId))).length;
   $("tabMsg").textContent = unread > 0 ? "訊息 ●" + unread : "訊息";
 }
-async function approveRequest(id, minutes) {
-  const req = messages.find(m => m.id === id);
-  if (!req) return;
-  if (req.status) {
-    toast("這個申請已由" + displayName(req.handledByName) + "處理了");
-    renderMessages(); return;
-  }
-  putGrant(policy, req.pkg, minutes);
-  await sendPolicy();
-  req.status = "approved"; req.handledById = parentId; req.handledByName = parentName;
-  saveJson("messages", messages);
-  await sendChat(newMessage("system",
-    displayName(parentName) + "已開放「" + req.appName + "」" + minutes + " 分鐘",
-    { id: "sys-" + id + "-approved", pkg: req.pkg, appName: req.appName, minutes, requestId: id, status: "approved" }));
-  toast("已開放「" + req.appName + "」" + minutes + " 分鐘，平板圖示約 2 秒內出現");
+/* v27 · 前景申請提醒 */
+const dialog = $("requestDialog");
+const soundOn = $("soundOn"), wakeOn = $("wakeOn"), repeatEvery = $("repeatEvery");
+const pendingBar = $("pendingBar");
+let audioCtx = null, wakeLock = null, acquiringWake = false;
+let activeId = "", selectedMinutes = 0, folded = false, reminderTimer = 0;
+let attention = new Set(), deciding = false, lastAlert = 0, initialSync = false;
+let decisionError = "", openingTimer = 0, syncSession = 0;
+soundOn.checked = LS.get("sound", "1") === "1";
+repeatEvery.value = LS.get("repeat", "60");
+if (!repeatEvery.value) repeatEvery.value = "60";
+wakeOn.checked = LS.get("awake", "0") === "1" && !!navigator.wakeLock;
+wakeOn.disabled = !navigator.wakeLock;
+
+function soundStatus() {
+  $("soundUnlock").hidden = !soundOn.checked || audioCtx?.state === "running";
+  $("soundCheck").disabled = !soundOn.checked;
+  $("soundState").textContent = !soundOn.checked ? "已關閉，仍會顯示申請視窗。" :
+    audioCtx?.state === "running" ? "已啟用，請確認手機音量。" : "請輕點「試聽提示音」啟用音效。";
 }
-async function rejectRequest(id) {
-  const req = messages.find(m => m.id === id);
-  if (!req) return;
-  if (req.status) {
-    toast("這個申請已由" + displayName(req.handledByName) + "處理了");
-    renderMessages(); return;
+// iOS requires audio to start during a real interaction with the page.
+function primeSound() {
+  if (!soundOn.checked || audioCtx?.state === "running") return;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx || audioCtx.state === "closed") {
+      audioCtx = new Audio();
+      audioCtx.onstatechange = soundStatus;
+    }
+    audioCtx.resume().then(soundStatus, soundStatus);
+  } catch {
+    $("soundUnlock").hidden = true;
+    $("soundState").textContent = "此裝置無法播放提示音。";
   }
-  const reply = (prompt("先不要開放「" + req.appName + "」，回覆小孩一句話（可以不寫）") || "")
-    .trim().slice(0, 500);
-  const cur = messages.find(m => m.id === id);
-  if (cur && cur.status) {
-    toast("這個申請已由" + displayName(cur.handledByName) + "處理了");
-    renderMessages(); return;
-  }
-  req.status = "rejected"; req.handledById = parentId; req.handledByName = parentName;
-  saveJson("messages", messages);
-  await sendChat(newMessage("system",
-    displayName(parentName) + "先不要開放「" + req.appName + "」" +
-      (reply ? "：" + reply : ""),
-    { id: "sys-" + id + "-rejected", pkg: req.pkg, appName: req.appName, requestId: id, status: "rejected" }));
 }
+function ring(preview = false) {
+  if (!soundOn.checked || !audioCtx || document.hidden ||
+      (!preview && audioCtx.state !== "running")) return;
+  // Short non-musical bell with a soft attack.
+  try {
+    const t = audioCtx.currentTime;
+    for (const [hz,level] of [[876,.18],[1320,.045]]) {
+      const osc = audioCtx.createOscillator(), env = audioCtx.createGain();
+      osc.frequency.value = hz;
+      env.gain.setValueAtTime(0,t);
+      env.gain.linearRampToValueAtTime(level,t+.018);
+      env.gain.exponentialRampToValueAtTime(.0001,t+.68);
+      osc.connect(env).connect(audioCtx.destination);
+      osc.start(t); osc.stop(t+.7);
+    }
+  } catch { soundStatus(); }
+}
+for (const action of ["click","keydown"]) {
+  document.addEventListener(action, primeSound, {capture:true, passive:true});
+}
+soundOn.onchange = () => {
+  LS.set("sound",soundOn.checked ? "1":"0");
+  if (soundOn.checked) { primeSound(); ring(true); }
+  soundStatus();
+};
+$("soundUnlock").onclick = $("soundCheck").onclick = () => { primeSound(); ring(true); };
+repeatEvery.onchange = () => {
+  LS.set("repeat",repeatEvery.value);
+  scheduleReminder();
+};
+soundStatus();
+
+async function syncWake() {
+  const label = $("wakeState");
+  if (!navigator.wakeLock) {
+    label.textContent = "此裝置或瀏覽器不支援常亮。";
+    return;
+  }
+  if (!wakeOn.checked || document.hidden || !parentName || !isValidCode(code)) {
+    const old = wakeLock;
+    wakeLock = null;
+    label.textContent = wakeOn.checked ? "暫停中，回到前景時會再試。" : "開啟後較耗電，建議接上電源。";
+    if (old) await old.release().catch(() => {});
+    return;
+  }
+  if (wakeLock || acquiringWake) return;
+  acquiringWake = true;
+  label.textContent = "正在請求螢幕常亮…";
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (!wakeOn.checked || document.hidden || !isValidCode(code)) {
+      await lock.release(); return;
+    }
+    wakeLock = lock;
+    label.textContent = "螢幕常亮中，離開窩泥時暫停。";
+    lock.addEventListener("release", () => {
+      if (wakeLock !== lock) return;
+      wakeLock = null;
+      label.textContent = "系統已暫停常亮，可重新開啟再試。";
+    }, {once:true});
+  } catch {
+    label.textContent = "未能保持常亮，請檢查低耗電模式或重新開啟。";
+  } finally { acquiringWake = false; }
+}
+wakeOn.onchange = () => { LS.set("awake",wakeOn.checked?"1":"0"); syncWake(); };
+
+function requestList() {
+  return messages.filter(m => m.kind === "request" && m.from === "child" &&
+    m.pkg && (!m.status || m.status === "pending"));
+}
+function selectDuration(min) {
+  selectedMinutes = min;
+  $("reqAllow").textContent = "核准開放 " + min + " 分鐘";
+  for (const b of $("grantButtons").children) b.setAttribute("aria-pressed",String(Number(b.value) === min));
+}
+function scheduleReminder() {
+  clearTimeout(reminderTimer);
+  const sec = Number(repeatEvery.value);
+  if (activeId && sec && !document.hidden && canConnect() && !deciding) {
+    reminderTimer = setTimeout(() => updateRequests(true), sec*1000);
+  }
+}
+function setDialogState() {
+  const offline = !canConnect();
+  $("reqError").textContent = offline ? "目前離線，連線恢復後才能回覆。" :
+    deciding ? "正在送出，請稍候…" : decisionError;
+  for (const b of dialog.querySelectorAll("button")) b.disabled = deciding || (offline && b.id !== "reqMin");
+}
+function minimizeRequest() {
+  if (deciding) return;
+  folded = true;
+  dialog.close();
+  pendingBar.hidden = false;
+  pendingBar.focus({preventScroll:true});
+}
+dialog.oncancel = e => { e.preventDefault(); minimizeRequest(); };
+$("reqMin").onclick = minimizeRequest;
+pendingBar.onclick = () => { folded = false; updateRequests(); };
+$("reqAllow").onclick = () => decideRequest(activeId,selectedMinutes);
+$("reqReject").onclick = () => decideRequest(activeId,0);
+
+function updateRequests(repeat = false) {
+  if (initialSync || deciding) return;
+  const list = isValidCode(code) && parentName ? requestList() : [];
+  const req = list.find(m => m.id === activeId) || list[0];
+  if (!req) {
+    activeId = ""; attention.clear(); folded = false; decisionError = "";
+    clearTimeout(reminderTimer);
+    if (dialog.open) dialog.close();
+    pendingBar.hidden = true;
+    return;
+  }
+  const changed = activeId !== req.id;
+  if (changed) {
+    activeId = req.id;
+    decisionError = "";
+    folded = false;
+    $("reqApp").textContent = req.appName || req.pkg;
+    $("reqWhen").textContent = fmtTime(req.ts) + " 提出申請";
+    $("reqDuration").textContent = req.minutes ? "想使用 " + req.minutes + " 分鐘" : "想暫時使用這個 App";
+    $("reqReason").textContent = req.text; $("reqReason").hidden = !req.text;
+    $("grantButtons").replaceChildren();
+    const choices = [15,30,60];
+    if (Number.isInteger(req.minutes) && req.minutes > 0 && req.minutes <= 60 && !choices.includes(req.minutes))
+      choices.push(req.minutes);
+    for (const min of choices.sort((a,b)=>a-b)) {
+      const btn = document.createElement("button");
+      btn.value = min; btn.textContent = min + " 分";
+      btn.onclick = () => selectDuration(min);
+      $("grantButtons").append(btn);
+    }
+    selectDuration(choices.includes(req.minutes) ? req.minutes : 15);
+    $("reqNote").textContent = "選擇開放時間";
+    $("reqTitle").textContent = "孩子的申請";
+    dialog.classList.remove("again");
+  }
+  const visible = !document.hidden && canConnect();
+  const arrived = visible && list.some(m => !attention.has(m.id));
+  if (visible) attention = new Set(list.map(m=>m.id));
+  if (arrived || repeat) folded = false;
+  $("reqCount").textContent = list.length + " 筆待處理";
+  pendingBar.textContent = "還有 " + list.length + " 筆申請待處理　查看 ›";
+  pendingBar.hidden = !folded;
+  setDialogState();
+  if (!folded && !document.hidden && !dialog.open) dialog.showModal();
+  if (changed && dialog.open) {
+    dialog.scrollTop = 0;
+    $("reqApp").focus({preventScroll:true});
+  }
+  if (visible && (arrived || repeat)) {
+    if (repeat) {
+      $("reqTitle").textContent = "申請仍待處理";
+      $("reqNote").textContent = "再次提醒 · " + new Date().toLocaleTimeString("zh-TW",{hour12:false});
+    }
+    dialog.classList.remove("again");
+    if (repeat) { void dialog.offsetWidth; dialog.classList.add("again"); }
+    if (Date.now() - lastAlert > 900) { lastAlert = Date.now(); ring(); }
+  }
+  if (changed || arrived || repeat) scheduleReminder();
+}
+function syncPrompts() {
+  const session = ++syncSession;
+  initialSync = true;
+  clearTimeout(openingTimer); clearTimeout(reminderTimer);
+  function finish() {
+    if (session !== syncSession || !initialSync) return;
+    clearTimeout(openingTimer);
+    initialSync = false;
+    updateRequests();
+    scheduleReminder();
+  }
+  openingTimer = setTimeout(finish,4000);
+  return finish;
+}
+document.addEventListener("visibilitychange", () => {
+  syncWake();
+  if (document.hidden) clearTimeout(reminderTimer);
+  else { soundStatus(); updateRequests(); scheduleReminder(); }
+});
+window.addEventListener("pageshow", () => syncWake());
+window.addEventListener("pagehide", () => {
+  clearTimeout(reminderTimer);
+  if (wakeLock) wakeLock.release().catch(()=>{});
+});
+
+// Keep the normal Android policy and system replies. Commit a decision only
+// after its corresponding relay operation succeeds.
+async function decideRequest(id, minutes) {
+  if (deciding || !id) return;
+  const req = requestList().find(m => m.id === id);
+  if (!req) { updateRequests(); return; }
+  if (!canConnect()) { setDialogState(); return; }
+  if (!Number.isInteger(minutes) || minutes < 0 || minutes > 60) return;
+  const name = req.appName || req.pkg;
+  let reply = "";
+  if (!minutes) {
+    const value = prompt("拒絕「" + name + "」的申請。可留言給孩子，按取消會保留申請。", "");
+    if (value === null) return;
+    reply = value.trim().slice(0,500);
+  }
+  if (req.status && req.status !== "pending") { updateRequests(); return; }
+  const sessionCode = code;
+  const result = minutes ? "approved" : "rejected";
+  const msg = newMessage("system",displayName(parentName) + (minutes
+    ? "已開放「" + name + "」" + minutes + " 分鐘"
+    : "先不要開放「" + name + "」" + (reply ? "：" + reply : "")),
+    { id: "sys-" + id + "-" + result, pkg:req.pkg, appName:name, minutes, requestId:id, status:result });
+  deciding = true;
+  clearTimeout(reminderTimer);
+  setDialogState();
+  try {
+    if (minutes) {
+      const next = normalizePolicy(policy);
+      putGrant(next,req.pkg,minutes);
+      next.parentId = parentId; next.parentName = parentName;
+      next.seq = Math.max(Date.now(),next.seq + 1); next.updatedAt = Date.now();
+      await relaySend("p2c", JSON.stringify(next));
+      if (code !== sessionCode) return;
+      policy = mergePolicies(policy,next);
+      saveJson("policy", policy);
+      lastSentAt = Date.now(); LS.set("lastSentAt",String(lastSentAt));
+      if (req.status && req.status !== "pending") {
+        toast("另一位家長也已回覆，請確認平板最新狀態。");
+        return;
+      }
+      // Only retry the informational chat if it fails, never reissue the grant.
+      req.status = result; req.handledById = parentId; req.handledByName = parentName;
+      saveJson("messages", messages);
+      await sendChat(msg);
+      const delivered = messages.find(m => m.id === msg.id)?.sent;
+      toast(delivered ? "已送出開放指令，等待平板確認。" : "開放指令已送出，回覆訊息待補送。");
+    } else {
+      await relaySend("p2c", JSON.stringify(msg));
+      if (code !== sessionCode) return;
+      msg.sent = true;
+      addMessage(msg);
+      toast("已送出拒絕回覆。");
+    }
+  } catch {
+    decisionError = "無法確認送達，請檢查連線與平板狀態後再試。";
+    folded = false;
+  } finally {
+    deciding = false;
+    renderAll(); updateRequests(); scheduleReminder();
+  }
+}
+
 
 /* ---------- 啟動與事件 ---------- */
 function showMain() {
+  const finish = syncPrompts();
+  syncWake();
   $("setupView").classList.add("hidden");
   $("mainView").classList.remove("hidden");
   $("tabBar").classList.remove("hidden");
@@ -1085,9 +1435,11 @@ function showMain() {
   $("curCode").textContent = prettyCode(code);
   renderAll();
   startStreams();
-  pollOnce().then(() => { renderAll(); resendUnsent(); });
+  pollOnce().then(() => { renderAll(); resendUnsent(); }).finally(finish);
 }
 function showSetup() {
+  syncSession++; initialSync = false; clearTimeout(openingTimer);
+  updateRequests(); syncWake();
   $("setupView").classList.remove("hidden");
   $("mainView").classList.add("hidden");
   $("tabBar").classList.add("hidden");
@@ -1161,7 +1513,8 @@ $("notifBtn").onclick = async () => {
 $("clearBtn").onclick = () => {
   if (!confirm("清除這支 iPhone 裡的配對碼、名稱與訊息紀錄？")) return;
   stopStreams();
-  for (const k of ["code", "name", "policy", "messages", "readAt", "lastSentAt"])
+  wakeOn.checked = false; soundOn.checked = true; repeatEvery.value = "60"; soundStatus();
+  for (const k of ["sound","awake","repeat","code", "name", "policy", "messages", "readAt", "lastSentAt"])
     LS.del(k);
   code = ""; parentName = ""; policy = defaultPolicy();
   report = null; messages = [];
@@ -1227,15 +1580,17 @@ function updateNetwork() {
   if (offline) {
     stopStreams();
     setConnInfo("離線");
+    clearTimeout(reminderTimer); updateRequests(); setDialogState();
   } else if (isValidCode(code) && parentName) {
     setConnInfo("重新連線中…");
+    const finish = syncPrompts();
     startStreams();
-    pollOnce().then(() => { renderAll(); resendUnsent(); });
+    pollOnce().then(() => { renderAll(); resendUnsent(); }).finally(finish);
   }
 }
 window.addEventListener("offline", updateNetwork);
 window.addEventListener("online", () => { if (cachedLaunch) checkConnection(); else updateNetwork(); });
-window.addEventListener("pageshow", e => { if (e.persisted) updateNetwork(); });
+window.addEventListener("pageshow", e => { if (e.persisted) { updateNetwork(); scheduleReminder(); } });
 function openMessages() {
   if (isValidCode(code) && parentName) $("tabMsg").click();
 }
