@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "窩泥家長守護",
+  "short_name": "窩泥家長守護",
+  "description": "查看平板狀態、管理使用時間與回覆孩子的申請。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff6ec",
+  "theme_color": "#fff6ec",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

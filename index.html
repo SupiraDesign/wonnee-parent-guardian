@@ -9,7 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="窩泥家長守護">
 <meta name="theme-color" content="#fff6ec">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23fff1e2'/%3E%3Ccircle cx='55' cy='58' r='24' fill='%23f6c9a0'/%3E%3Ccircle cx='125' cy='58' r='24' fill='%23f6c9a0'/%3E%3Ccircle cx='90' cy='100' r='58' fill='%23ffe3cc'/%3E%3Ccircle cx='68' cy='96' r='7' fill='%234a3226'/%3E%3Ccircle cx='112' cy='96' r='7' fill='%234a3226'/%3E%3Cpath d='M74 118 Q90 132 106 118' stroke='%234a3226' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='52' cy='114' r='10' fill='%23ffb3a7'/%3E%3Ccircle cx='128' cy='114' r='10' fill='%23ffb3a7'/%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <style>
   :root{
     --bg:#fff6ec; --card:#ffffff; --ink:#4a3226; --sub:#8a6d5c; --faint:#b49a89;
@@ -103,6 +105,18 @@
     text-align:center;display:none}
   .warn{color:var(--orange-dark);font-weight:700}
   .hidden{display:none}
+  #offlineNotice{margin:8px 0;padding:10px 14px;border-radius:16px;background:#ffe3cc;color:#853c15;font-size:14px;line-height:1.5}
+  #installHelp{margin:16px auto;padding:0 6px;color:var(--sub);font-size:14px;line-height:1.6}
+  #installHelp summary{cursor:pointer;color:#a25019;font-weight:700;padding:8px 0}
+  #installHelp p{margin:4px 0}
+  #installHelp ol{padding-left:1.5em;margin:6px 0}
+  #pwaStatus{margin-top:6px}
+  .offline :is(#setupBtn,#codeSaveBtn,#kidBtn,#refreshBtn,.switch,[data-act],[data-approve],[data-reject],[data-cancel-common],[data-cancel-temp],#msgSendBtn){opacity:.48;cursor:not-allowed}
+  .offline #lockSync{display:none}
+  @media (display-mode:standalone){#installHelp{display:none}}
+  #msgInput{min-width:0}
+  #msgSendBtn{flex:none}
+  #pageMsg:not(.hidden){height:calc(100dvh - 196px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -123,6 +137,16 @@
       <div class="subtitle" id="headerSub">家長網頁版（iPhone 也能一起管理）</div>
     </div>
   </header>
+  <div id="offlineNotice" role="status" hidden>目前離線，畫面可能是上次的資料。連線恢復後會重新同步，暫時無法傳送訊息或控制平板。</div>
+  <details id="installHelp">
+    <summary>如何把窩泥加入 iPhone 主畫面？</summary>
+    <ol>
+      <li>用 Safari 開啟此頁，點「分享」。</li>
+      <li>選「加入主畫面」，若有「打開為網頁 App」，請開啟後點「加入」。</li>
+      <li>從主畫面點小熊圖示，再輸入平板上的配對碼。</li>
+    </ol>
+    <p>主畫面 App 可能需要重新配對，請先保留原本的網頁。</p>
+  </details>
 
   <!-- 首次設定 -->
   <section id="setupView" class="hidden">
@@ -130,9 +154,9 @@
       <h2>連接平板</h2>
       <p class="caption">輸入平板畫面上的 8 碼配對碼，再取一個家長名稱（例如媽媽），
         之後鎖住／解鎖、核准申請都會標你的名字，另一位家長也看得到。</p>
-      <input type="text" id="setupCode" placeholder="配對碼，例如 ABCD-EFGH"
+      <input type="text" id="setupCode" aria-label="平板配對碼" placeholder="配對碼，例如 ABCD-EFGH"
         autocapitalize="characters" autocomplete="off" autocorrect="off">
-      <input type="text" id="setupName" placeholder="你的家長名稱，例如：媽媽" autocomplete="off">
+      <input type="text" id="setupName" aria-label="家長名稱" placeholder="你的家長名稱，例如：媽媽" autocomplete="off">
       <button class="primary" id="setupBtn">連接平板</button>
       <p class="small">配對碼只存在這支 iPhone 的瀏覽器裡，不會上傳到任何伺服器；
         所有設定與訊息都先端到端加密才送出，中繼伺服器看不到內容。</p>
@@ -151,7 +175,7 @@
             <div style="font-size:17px;font-weight:700" id="lockLabel">鎖住平板</div>
             <div class="small" id="lockSync">尚未與平板同步</div>
           </div>
-          <label class="switch"><input type="checkbox" id="lockSwitch"><span class="track"></span></label>
+          <label class="switch"><input type="checkbox" id="lockSwitch" aria-label="鎖住平板"><span class="track"></span></label>
         </div>
         <div id="kidModeBox"></div>
       </div>
@@ -203,13 +227,15 @@
           要移除某位家長，需在平板重新產生配對碼，全部裝置重新連線。</p>
       </div>
       <div class="card">
-        <h2>通知與限制（誠實說明）</h2>
-        <p class="caption">iPhone 網頁版的通知有限：把這個頁面加入主畫面後，
-          頁面開著時收到申請會即時顯示；<b>頁面關閉時可能收不到即時申請通知</b>，
-          要打開頁面才看得到（訊息會補齊，不會遺失）。重要申請建議另一位家長的
-          Android App 也保持通知開啟。</p>
+        <h2>頁面通知</h2>
+        <p class="caption">此版本只在頁面仍運作時接收通知。關閉頁面或 iPhone 暫停執行時，請重新開啟查看近期申請。重要通知請同時保留 Android 家長端。</p>
         <button class="secondary smallBtn" id="notifBtn">開啟頁面通知</button>
         <p class="small" id="connInfo"></p>
+      </div>
+      <div class="card">
+        <h2>窩泥家長守護 · v26</h2>
+        <p id="pwaStatus" class="caption" role="status">正在檢查離線功能…</p>
+        <button id="updateApp" class="secondary smallBtn">重新載入最新版本</button>
       </div>
       <div class="card">
         <h2>清除本機資料</h2>
@@ -230,7 +256,7 @@
 
 <script>
 "use strict";
-/* 窩泥家長守護 家長網頁版（v25 網頁版應用程式收合列，v23 訊息頁版面，v21 允許中分區，雙家長，iPhone PWA 單檔）
+/* 窩泥家長守護 家長網頁版（v26 PWA，v25 網頁版應用程式收合列，v23 訊息頁版面，v21 允許中分區，雙家長，iPhone PWA 單檔）
    協定與 Android 完全相同：
    - topic = "wnpc-" + sha256hex(code + "-topic-" + dir).slice(0,40)，dir = p2c / c2p
    - 金鑰 = SHA-256(code + "-key")，AES-GCM，密文 = base64(iv12 + ciphertext)
@@ -411,7 +437,7 @@ async function handleWireMessage(b64) {
   onPlainMessage(await decodePayload(plain));
 }
 async function pollOnce() {
-  if (!isValidCode(code)) return;
+  if (!isValidCode(code) || !canConnect()) return;
   for (const server of SERVERS) {
     for (const dir of ["c2p", "p2c"]) {
       try {
@@ -432,7 +458,7 @@ async function pollOnce() {
 }
 function startStreams() {
   stopStreams();
-  if (!isValidCode(code)) return;
+  if (!isValidCode(code) || !canConnect()) return;
   for (const server of SERVERS) {
     for (const dir of ["c2p", "p2c"]) startOneStream(server, dir);
   }
@@ -474,7 +500,7 @@ async function startOneStream(server, dir) {
       }
     } catch (e) {
       if (state.stop) return;
-      setConnInfo("連線中斷，自動重連中…（打開頁面也會自動補齊訊息）");
+      setConnInfo("連線中斷，自動重連中…（打開頁面時會查詢近期訊息）");
     }
     if (state.stop) return;
     await new Promise(r => setTimeout(r, backoff));
@@ -641,6 +667,7 @@ async function sendChat(msg) {
   renderMessages();
 }
 async function resendUnsent() {
+  if (!canConnect()) return;
   for (const m of messages.filter(x => !x.sent && x.from === "parent" &&
       x.parentId === parentId)) {
     try {
@@ -653,7 +680,13 @@ async function resendUnsent() {
 function notify(title, body) {
   try {
     if ("Notification" in window && Notification.permission === "granted" &&
-        document.hidden) new Notification(title, { body });
+        document.hidden) {
+      if (workerRegistration?.active) {
+        workerRegistration.showNotification(title, {body, icon:"./icons/icon-192.png"}).catch(() => {});
+      } else {
+        new Notification(title, {body});
+      }
+    }
   } catch (e) {}
 }
 
@@ -1071,7 +1104,7 @@ async function connectWith(newCode, name) {
   renderAll();
   if (policy.seq > 0) {
     toast("已同步目前設定（最近操作：" + displayName(policy.parentName) + "）");
-  } else {
+  } else if (canConnect() && confirm("尚未收到原有設定。若平板已配對過，請按取消，等待同步。要將預設的鎖定設定傳送到平板嗎？")) {
     await sendPolicy();
   }
 }
@@ -1155,7 +1188,91 @@ setInterval(() => { renderHome(); renderApps(); }, 30000); // 允許中剩餘分
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && isValidCode(code)) pollOnce().then(renderAll);
 });
+// Home Screen app. Keep the same origin, pairing keys and Android wire format.
+let workerRegistration = null;
+let cachedLaunch = document.documentElement.hasAttribute("data-offline");
+function canConnect() { return navigator.onLine && !cachedLaunch; }
+async function checkConnection() {
+  if (!cachedLaunch || !navigator.onLine || document.hidden) return;
+  try {
+    const result = await fetch("./manifest.webmanifest", {method:"HEAD", cache:"no-store"});
+    if (cachedLaunch && result.ok) {
+      cachedLaunch = false;
+      updateNetwork();
+    }
+  } catch { /* Stay read-only while disconnected. */ }
+}
+if (cachedLaunch) {
+  const retry = setInterval(() => {
+    if (cachedLaunch) checkConnection(); else clearInterval(retry);
+  }, 12000);
+  document.addEventListener("visibilitychange", checkConnection);
+  checkConnection();
+}
+const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+$("installHelp").hidden = !!standalone;
+const remoteControls = "#setupBtn,#codeSaveBtn,#kidBtn,#refreshBtn,#lockSwitch,[data-act],[data-approve],[data-reject],[data-cancel-common],[data-cancel-temp],#msgSendBtn";
+document.addEventListener("click", event => {
+  if (!canConnect() && event.target.closest(remoteControls)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    toast("請連上網路再操作");
+  }
+}, true);
+function updateNetwork() {
+  const offline = !canConnect();
+  document.body.classList.toggle("offline", offline);
+  $("offlineNotice").hidden = !offline;
+  $("lockSwitch").disabled = offline;
+  if (offline) {
+    stopStreams();
+    setConnInfo("離線");
+  } else if (isValidCode(code) && parentName) {
+    setConnInfo("重新連線中…");
+    startStreams();
+    pollOnce().then(() => { renderAll(); resendUnsent(); });
+  }
+}
+window.addEventListener("offline", updateNetwork);
+window.addEventListener("online", () => { if (cachedLaunch) checkConnection(); else updateNetwork(); });
+window.addEventListener("pageshow", e => { if (e.persisted) updateNetwork(); });
+function openMessages() {
+  if (isValidCode(code) && parentName) $("tabMsg").click();
+}
+async function prepareApp() {
+  const status = $("pwaStatus");
+  if (!("serviceWorker" in navigator)) {
+    status.textContent = "此瀏覽器無法離線啟動，請連網使用。";
+    return;
+  }
+  navigator.serviceWorker.addEventListener("message", e => {
+    if (e.data === "open-messages") openMessages();
+  });
+  try {
+    const reg = await navigator.serviceWorker.register("./sw.js", {scope:"./", updateViaCache:"none"});
+    workerRegistration = reg;
+    if (!reg.active && reg.installing) {
+      const installing = reg.installing;
+      installing.addEventListener("statechange", () => {
+        if (installing.state === "redundant" && !reg.active)
+          status.textContent = "離線準備失敗，請連網重新載入。";
+      });
+    }
+    await navigator.serviceWorker.ready;
+    status.textContent = "可離線開啟。操作平板與收發訊息需要網路。連網重新開啟時會自動取得更新。";
+  } catch {
+    status.textContent = "無法確認離線功能，請連網重新載入。";
+  }
+}
+$("updateApp").onclick = () => {
+  if (!canConnect()) return toast("請連上網路再更新");
+  if ($("msgInput").value.trim() && !confirm("重新載入會清除未送出的草稿，確定繼續？")) return;
+  location.reload();
+};
+if (!canConnect()) updateNetwork();
 if (isValidCode(code) && parentName) showMain(); else showSetup();
+if (location.hash === "#messages") openMessages();
+prepareApp();
 </script>
 </body>
 </html>
